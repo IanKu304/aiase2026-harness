@@ -252,3 +252,36 @@ def test_original_four_probes_all_caught(tmp_path):
     write(tmp_path / "outputs/report.md", "AUC = 0.93\n")
     r = run(tmp_path)
     assert_fail(r, "feature_list.yml", "arch.md", "auc")
+
+
+# ---------- review round 1 additions ----------
+def test_sentence_end_number_caught(tmp_path):
+    _manifest(tmp_path)
+    write(tmp_path / "outputs/report.md", "The AUC was 0.93.\n")
+    assert_fail(run(tmp_path), "untraceable", "0.93")
+
+
+def test_sentence_end_traceable_passes(tmp_path):
+    _manifest(tmp_path)
+    write(tmp_path / "outputs/report.md", "The AUC was 0.91. F1 was 0.80, n=1200.\n")
+    assert_pass(run(tmp_path))
+
+
+def test_non_utf8_manifest_reported_not_crash(tmp_path):
+    (tmp_path / "outputs").mkdir()
+    (tmp_path / "outputs/metrics_manifest.json").write_bytes(b'{"auc": "\xff\xfe"}')
+    r = run(tmp_path)
+    assert "Traceback" not in r.stderr, r.stderr
+    assert_fail(r, "metrics_manifest")
+
+
+def test_non_utf8_feature_list_reported_not_crash(tmp_path):
+    (tmp_path / "feature_list.yml").write_bytes(b"tasks:\n  - id: \xff\xfe\n")
+    r = run(tmp_path)
+    assert "Traceback" not in r.stderr, r.stderr
+    assert_fail(r, "feature_list.yml")
+
+
+def test_empty_yaml_reports_parse_or_tasks(tmp_path):
+    (tmp_path / "feature_list.yml").write_text("", encoding="utf-8")
+    assert_fail(run(tmp_path), "feature_list.yml", "tasks")
