@@ -23,12 +23,26 @@ Run this check at:
 python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/harness_check.py" .
 ```
 
-### Invariants Guarded:
-- **Map Not Manual**: Ensures `AGENTS.md` remains a concise index (< 250 lines) rather than an encyclopedic dumping ground.
-- **Table Integrity (C11)**: Detects broken markdown table columns across all `.md` files.
-- **Artifact Security (C14)**: Rejects symlinks that could leak local files into published outputs.
-- **Metrics Traceability**: Verifies `outputs/metrics_manifest.json` formatting to guarantee that reports cannot hallucinate numbers.
-- **Task Schema**: Asserts that `feature_list.json` / `.yml` retains valid structure.
+### Invariants Guarded (v2, spec: `docs/exec-plans/harness_check_v2_contract.md`):
+- **C1 Map Not Manual**: `AGENTS.md` ≤ 250 lines.
+- **C2 Table Integrity**: column counts of every `*.md`, recursively (skips dot-dirs, `node_modules`, `__pycache__`, `venv`).
+- **C3 Task Schema**: `feature_list.yml`/`.yaml`/`.json` parses; unique `id`, `stage` ∈ {1,2,3}, `status` ∈ {pending,running,passed,blocked}, known `depends_on`, acyclic DAG, ≥1 `severity: blocker` hard check per task.
+- **C4 Criteria Freeze**: tasks with `frozen: true` must carry a `criteria_hash` equal to the recomputed sha256 of their criteria + `tests/` (excluding `tests/_added/`).
+- **C5 Artifact Security**: no symlinks anywhere in the tree.
+- **C6 Manifest Typing**: `outputs/metrics_manifest.json` leaves are finite numbers.
+- **C7 Report Traceability**: every decimal in `outputs/**/*.md` must match a manifest value (rounded; `%` matches `v*100`). Lines containing `harness:ignore` are skipped.
+
+### Freezing criteria (Gate 1)
+```bash
+python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/harness_check.py" . --hash <task_id>
+```
+Paste the printed hash into the task's `criteria_hash` and set `frozen: true`. Any later edit to that task's criteria or to `tests/` fails C4.
+
+### Protected paths during delegation
+Wrap every write-capable Generator call with `scripts/agy_guard.py` (snapshots `tests/` and `docs/product-specs/`, restores them and exits 3 on any change):
+```bash
+python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/agy_guard.py" -- agy -p "..." --mode accept-edits
+```
 
 ### Interpreting Failures:
 When an error is reported (e.g. `[HARNESS-FAIL]`):
