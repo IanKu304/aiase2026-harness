@@ -218,3 +218,43 @@ def test_sync_reproduces_current_claude_orchestrator():
         assert r.returncode == 0, r.stdout + r.stderr
         got = (Path(d) / "aiase-2026-orchestrator" / "SKILL.md").read_bytes().replace(b"\r\n", b"\n")
     assert got == real.read_bytes().replace(b"\r\n", b"\n")
+
+
+# ================= review round 1 additions =================
+def test_guard_rejects_protect_outside_root(proj):
+    marker = proj / "src" / "ran.txt"
+    r = run(GUARD, "--root", str(proj), "--protect", "../outside", "--",
+            PY, "-c", f"open(r'{marker}','w').write('x')")
+    assert r.returncode == 2 and "[GUARD-ERROR]" in r.stdout
+    assert not marker.exists()  # command must not run
+
+
+def test_guard_restores_when_command_crashes(proj):
+    r = guard(proj, "open('tests/test_a.py','w').write('x'); raise SystemExit(1)")
+    assert r.returncode == 3
+    assert (proj / "tests" / "test_a.py").read_text(encoding="utf-8") == "assert 1\n"
+
+
+@pytest.mark.parametrize("cmd", [
+    'FOO=1 agy -p "x"',
+    '/c/Users/user/AppData/Local/agy/bin/agy.exe -p "x"',
+    'C:/Users/user/AppData/Local/agy/bin/agy -p "x"',
+    'echo hi\nagy -p "x"',
+    'bash -c "agy -p x --mode accept-edits"',
+    "powershell -Command 'agy -p x'",
+    'agy -p "x" --mode accept-edits; echo --mode plan',
+    'agy -p "x"; python agy_guard.py --help',
+])
+def test_hook_blocks_bypasses(cmd):
+    r = hook(cmd)
+    assert r.returncode == 2, cmd
+    assert "agy_guard.py" in r.stderr
+
+
+@pytest.mark.parametrize("cmd", [
+    'C:/x/agy.exe -p "review" --mode plan',
+    'bash -c "agy models"',
+    'echo ok\npython -m pytest -q',
+])
+def test_hook_allows_round1(cmd):
+    assert hook(cmd).returncode == 0, cmd

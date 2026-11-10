@@ -32,3 +32,14 @@
 - 預設模式：寫入 dst，每個有變動的 skill 印 `[SYNC] <目標名稱> updated`，沒變動不印，exit 0。
 - `--check`：不寫檔；有差異（含 dst 缺檔）的 skill 印 `[DRIFT] <目標名稱>`，有任何 drift → exit 1，否則印 `[SYNC-OK]` exit 0。
 - src 缺 SKILL_MAP 中的 skill → 印 `[SYNC-ERROR] missing source: <name>`，exit 2。
+
+## Review round 1 修訂（優先於上文）
+- **agy_guard**：
+  - 執行與比對/還原必須包在 `try/finally`，command 拋例外或 KeyboardInterrupt 時仍要比對並還原（之後再重拋或回傳 130）。
+  - `--protect` 解析後若不在 root 底下（如 `../x`、絕對路徑在外）→ 印 `[GUARD-ERROR]`，exit 2，**不執行 command**。
+  - 快照與還原都不跟隨 symlink；還原前確認目標路徑 resolve 後仍在 root 底下。
+- **hook**：
+  - 分段符號再加上換行。對每一段各自判斷：該段是 agy headless 呼叫，且該段沒有 `--mode plan`，且該段不是經由 `agy_guard.py` 執行 → 阻擋。（不再用整串字串做子字串判斷。）
+  - 指令詞允許帶路徑與環境變數前綴：`/c/x/bin/agy.exe -p`、`C:/x/agy -p`、`FOO=1 agy -p` 都算 agy 呼叫。
+  - `bash -c` / `sh -c` / `powershell -Command` / `pwsh -Command` 的引號參數：對其內容遞迴套用同規則。
+- **stdout reconfigure**：只接住 `AttributeError`、`OSError`、`ValueError`（可略過，不算吞錯）；其他地方仍不准吞錯。
