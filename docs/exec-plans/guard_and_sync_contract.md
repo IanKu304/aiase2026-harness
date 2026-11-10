@@ -43,3 +43,4 @@
   - 指令詞允許帶路徑與環境變數前綴：`/c/x/bin/agy.exe -p`、`C:/x/agy -p`、`FOO=1 agy -p` 都算 agy 呼叫。
   - `bash -c` / `sh -c` / `powershell -Command` / `pwsh -Command` 的引號參數：對其內容遞迴套用同規則。
 - **stdout reconfigure**：只接住 `AttributeError`、`OSError`、`ValueError`（可略過，不算吞錯）；其他地方仍不准吞錯。
+- 分段必須 quote-aware（引號內的 `;`、換行不分段）。「經由 agy_guard.py」的定義：該段原文中 `agy_guard.py`（可在引號內的路徑裡）出現在 agy 指令詞**之前**。agy 的 prompt 字串裡提到 agy_guard.py 不算。

@@ -258,3 +258,11 @@ def test_hook_blocks_bypasses(cmd):
 ])
 def test_hook_allows_round1(cmd):
     assert hook(cmd).returncode == 0, cmd
+
+
+def test_hook_prompt_mentioning_guard_still_blocked():
+    assert hook('agy -p "please use agy_guard.py later" --mode accept-edits').returncode == 2
+
+
+def test_hook_quoted_guard_path_allowed():
+    assert hook('cd /c/p && python "C:/a b/scripts/agy_guard.py" --root . -- agy -p "x; y" --mode accept-edits').returncode == 0
