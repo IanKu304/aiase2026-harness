@@ -16,7 +16,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "sha256:40014c816e19dcc156c77af86b17a7ac51a5a57992cdabc18e4811e1b78aaa2c"
+      criteria_hash: "30bfa5491235ea9e066ce67187d926f377ed9c27b19e2c64c08376f8db9ca043"
       hard_checks:
         - {id: S1-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed, passed >= 86"}}
         - {id: S1-C02, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0"}}
