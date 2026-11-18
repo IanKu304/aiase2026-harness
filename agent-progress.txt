@@ -11,6 +11,16 @@ Open:
 - Codex/Cursor hook 能力未查證（S3）。
 
 Next session should:
-1. 使用者 Gate 1 核准 S1 contract → feature_list 設 frozen + criteria_hash。
-2. 記錄 S1-C06 基準（repo 外來源檔 mtime），再用 agy-delegate 委派 S1。
-3. S1 驗收只跑 contract §4 的確定性檢查。
+1. 寫 S2 contract 的實作前檢查：readonly_guard 預設從「自己所在目錄」讀 sensitive_workspaces.json
+   （或環境變數 READONLY_GUARD_SENSITIVE），安裝器要把 local/sensitive_workspaces.json 複製到 runtime guards/，
+   local 沒有實際檔案時要警告。這點 S2 contract 尚未寫明，委派前補進 §2。
+2. S2 委派：agy_guard 用預設保護（tests、docs/product-specs）＋ --protect docs/design-docs docs/exec-plans/active。
+3. 已知誤擋（realdata_guard PATH_KEY 含 "code" → 擋 widget_code）仍未處理。
+
+== Session 2026-11-18 (cont.) S1 完成 ==
+- agy (gemini-4-hydrogen-medium) 完成 S1；Claude 確定性驗收 C01–C08 全過（139 passed / 1 skipped，SCAN-OK）。
+- agy reviewer (gemini-4-argon-medium, plan mode)：DECISION: SIGNED。
+- 偏離合約但核可：tests/test_readonly_guard.py 去敏時改了測試路徑字串與 example 檔斷言；Claude 親自比對，語意保留（8 tests / 49 cases）。
+- criteria_hash 因合約允許的測試變更重新凍結。
+- 外部 drift：~/.claude/skills 的 orchestrator 被直接改成 gemini-4-hydrogen-medium；新 repo overlay 已同步，A02 未改（將退役）。
+- _import/ 暫存區已刪除。

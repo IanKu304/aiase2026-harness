@@ -1,0 +1,60 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(agy -p *)",
+      "Bash(agy -c -p *)",
+      "Bash(agy models)",
+      "Bash(python \"{{RUNTIME_HOME}}/scripts/agy_guard.py\" -- agy -p *)",
+      "Bash(python \"{{RUNTIME_HOME}}/scripts/sync_skills.py\"*)",
+      "Bash(python \"{{RUNTIME_HOME}}/scripts/harness_check.py\"*)"
+    ],
+    "deny": [
+      "Read(**/*.sas7bdat)",
+      "Read(**/*.sas7bcat)",
+      "Read(**/*.xpt)",
+      "Read(**/*.parquet)",
+      "Read(**/*.feather)",
+      "Read(**/*.csv.gz)",
+      "Read(**/*.dta)",
+      "Read(**/*.sav)",
+      "Read(**/*.rds)",
+      "Read(**/*.RData)",
+      "Read(**/*.pkl)",
+      "Read(**/REALDATA/**)",
+      "Read(//**/REALDATA/**)",
+      "Read(//d/**/REALDATA/**)",
+      "Edit(**/REALDATA/**)",
+      "Edit(//**/REALDATA/**)",
+      "Edit(//d/**/REALDATA/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 \"{{RUNTIME_HOME}}/guards/claude_hook_agy_gate.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 10,
+            "onFailure": "block",
+            "command": "python -X utf8 -I \"{{RUNTIME_HOME}}/guards/realdata_guard.py\""
+          }
+        ]
+      }
+    ]
+  },
+  "env": {
+    "DISABLE_TELEMETRY": "1",
+    "DISABLE_ERROR_REPORTING": "1",
+    "DISABLE_BUG_COMMAND": "1"
+  }
+}

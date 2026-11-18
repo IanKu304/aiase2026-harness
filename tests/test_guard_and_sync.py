@@ -8,9 +8,9 @@ from pathlib import Path
 import pytest
 
 PLUGIN = Path(__file__).resolve().parents[1]
-GUARD = PLUGIN / "scripts" / "agy_guard.py"
-HOOK = PLUGIN / "scripts" / "claude_hook_agy_gate.py"
-SYNC = PLUGIN / "scripts" / "sync_claude_skills.py"
+GUARD = PLUGIN / "core" / "scripts" / "agy_guard.py"
+HOOK = PLUGIN / "core" / "guards" / "claude_hook_agy_gate.py"
+SYNC = PLUGIN / "core" / "scripts" / "sync_skills.py"
 PY = sys.executable
 
 

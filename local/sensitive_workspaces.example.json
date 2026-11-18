@@ -1,0 +1,6 @@
+{
+  "_comment": "Projects with real (patient) data. Inside these, agents may only run read-only listing and git status/diff/log; every other command is denied, even under agent-decides or turbo.",
+  "sensitive_workspaces": [
+    "D:\\path\\to\\project"
+  ]
+}

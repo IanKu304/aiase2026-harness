@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "harness_check.py"
-PLUGIN_ROOT = SCRIPT.parents[1]
+SCRIPT = Path(__file__).resolve().parents[1] / "core" / "scripts" / "harness_check.py"
+PLUGIN_ROOT = SCRIPT.parents[2]
 
 
 def run(root: Path, *args: str) -> subprocess.CompletedProcess:

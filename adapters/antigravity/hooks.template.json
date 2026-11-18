@@ -1,0 +1,30 @@
+{
+  "readonly-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 {{RUNTIME_HOME}}/guards/readonly_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "realdata-guard": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 -I {{RUNTIME_HOME}}/guards/realdata_guard.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

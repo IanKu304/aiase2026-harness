@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 
 
-PLUGIN_ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_SRC = PLUGIN_ROOT / "skills"
-DEFAULT_OVERLAYS = PLUGIN_ROOT / "claude_overlays"
+PLUGIN_ROOT = Path(__file__).resolve().parent.parent.parent
+DEFAULT_SRC = PLUGIN_ROOT / "core" / "skills"
+DEFAULT_OVERLAYS = PLUGIN_ROOT / "adapters" / "claude-code" / "overlays"
 DEFAULT_DST = Path.home() / ".claude" / "skills"
 
 SKILL_MAP: dict[str, str] = {
