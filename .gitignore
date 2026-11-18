@@ -1,2 +1,15 @@
 __pycache__/
 .pytest_cache/
+*.pyc
+
+# 本機專屬設定與敏感清單：只追蹤範本與說明
+local/*
+!local/*.example*
+!local/README.md
+
+# 憑證與密鑰（雙重保險，sensitive_scan 另有內容掃描）
+*.key
+.credentials.json
+.env
+.env.*
+!.env.example

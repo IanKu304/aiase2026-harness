@@ -1,0 +1,16 @@
+== Session 2026-11-18 (Claude, PM) ==
+Done:
+- 以 A02_aiase-harness 為種子 clone 出 ~/repos/aiase-harness（保留 3 個 commit，已移除 origin）。
+- 決策：做 harness 發行包（不自建 runtime）；適配 Claude Code / agy / Codex / Cursor / Hermes；
+  醫療內容放 packs/clinical 選配；最終推個人私有 GitHub（push 前需使用者確認公司政策）。
+- 寫好 PRD、ARCHITECTURE、S1/S2 Sprint Contract、feature_list.yml、.gitignore、local/denylist.txt（gitignored）。
+- 基準：舊測試 80 passed / 1 skipped；~/.claude/hooks 與 ~/.gemini/config/hooks 的 realdata_guard.py 內容相同。
+
+Open:
+- 已知誤擋：realdata_guard 的 PATH_KEY 含 "code"，會擋 MCP 參數 widget_code 中的文字。S1 不處理，列入後續。
+- Codex/Cursor hook 能力未查證（S3）。
+
+Next session should:
+1. 使用者 Gate 1 核准 S1 contract → feature_list 設 frozen + criteria_hash。
+2. 記錄 S1-C06 基準（repo 外來源檔 mtime），再用 agy-delegate 委派 S1。
+3. S1 驗收只跑 contract §4 的確定性檢查。

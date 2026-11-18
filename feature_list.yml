@@ -1,0 +1,100 @@
+# aiase-harness 任務 DAG（schema 見 aiase-2026-orchestrator skill）
+tasks:
+  - id: s1_restructure
+    stage: 2
+    depends_on: []
+    skills: [agy-delegate]
+    status: pending
+    attempts: 0
+    writes: ["core/", "adapters/", "packs/", "local/", "tests/", ".gitignore"]
+    sprint_contract:
+      proposed_by: "claude"
+      approved_by: ""
+      signed: false
+      doc: "docs/exec-plans/active/S1_restructure_contract.md"
+      verification_cmd: "python -m pytest tests -q && python core/scripts/sensitive_scan.py"
+    evaluation_criteria:
+      version: 1
+      frozen: false
+      criteria_hash: ""
+      hard_checks:
+        - {id: S1-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed, passed >= 86"}}
+        - {id: S1-C02, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0"}}
+        - {id: S1-C03, severity: blocker, check: {type: invariant, target: "repo root", condition: "no skills/ scripts/ rules/ claude_overlays/"}}
+        - {id: S1-C04, severity: blocker, check: {type: file_exists, target: "ARCHITECTURE §6 new paths", condition: "all exist"}}
+        - {id: S1-C05, severity: blocker, check: {type: invariant, target: "tests/ existing files", condition: "<= 4 added lines each"}}
+        - {id: S1-C06, severity: blocker, check: {type: invariant, target: "~/.claude, ~/.gemini/config sources", condition: "mtime unchanged"}}
+        - {id: S1-C07, severity: major, check: {type: custom_pytest, target: "harness_check.py", condition: "no error"}}
+        - {id: S1-C08, severity: blocker, check: {type: invariant, target: "adapter templates", condition: "no absolute/legacy paths"}}
+      edge_cases: ["repo 外檔案只複製不刪", "兩份 realdata_guard 相同（2026-11-18 已 diff 確認）"]
+
+  - id: s2_installer
+    stage: 2
+    depends_on: [s1_restructure]
+    skills: [agy-delegate]
+    status: pending
+    attempts: 0
+    writes: ["install.py", "install.ps1", "install.sh", "harness/", "adapters/claude-code/adapter.py", "adapters/antigravity/adapter.py", "tests/test_installer*.py", "tests/fixtures/installer/"]
+    sprint_contract:
+      proposed_by: "claude"
+      approved_by: ""
+      signed: false
+      doc: "docs/exec-plans/active/S2_installer_contract.md"
+      verification_cmd: "python -m pytest tests -q"
+    evaluation_criteria:
+      version: 1
+      frozen: false
+      criteria_hash: ""
+      hard_checks:
+        - {id: S2-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed"}}
+        - {id: S2-C03, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "idempotent"}}
+        - {id: S2-C07, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "uninstall restores exact tree"}}
+        - {id: S2-C08, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "rollback on failure"}}
+      edge_cases: ["見 PRD §6"]
+
+  - id: s3_more_adapters
+    stage: 2
+    depends_on: [s2_installer]
+    skills: [agy-delegate]
+    status: pending
+    attempts: 0
+    writes: ["adapters/codex/", "adapters/cursor/", "adapters/hermes/"]
+    notes: "先查官方文件確認 Codex/Cursor 的規則、skills、hook 位置；查不到則 rules-only。Contract 待 S2 完成後撰寫。"
+    evaluation_criteria:
+      version: 1
+      frozen: false
+      criteria_hash: ""
+      hard_checks:
+        - {id: S3-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed; 每個新 adapter 有 tmp HOME 安裝/解除安裝測試"}}
+        - {id: S3-C02, severity: blocker, check: {type: provenance, target: "ARCHITECTURE §5", condition: "每個標 ✅ 的護欄附官方文件連結"}}
+
+  - id: s4_clinical_pack
+    stage: 2
+    depends_on: [s2_installer]
+    skills: [agy-delegate]
+    status: pending
+    attempts: 0
+    writes: ["packs/clinical/", "harness/packs.py"]
+    notes: "--packs clinical 安裝 skills 與規則；data_gateway 只放設計稿。"
+    evaluation_criteria:
+      version: 1
+      frozen: false
+      criteria_hash: ""
+      hard_checks:
+        - {id: S4-C01, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "未加 --packs 時不安裝任何 clinical 檔案；加了則全數安裝且可解除"}}
+
+  - id: s5_release
+    stage: 3
+    depends_on: [s3_more_adapters, s4_clinical_pack]
+    skills: [harness-consistency-guardian]
+    status: pending
+    attempts: 0
+    writes: ["README.md", "docs/"]
+    notes: "README、能力對照表定稿、sensitive_scan 0 命中、使用者確認公司政策後才建立私有 GitHub remote 並 push。"
+    evaluation_criteria:
+      version: 1
+      frozen: false
+      criteria_hash: ""
+      hard_checks:
+        - {id: S5-C01, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0 on full history (git log -p)"}}
+        - {id: S5-C02, severity: blocker, check: {type: invariant, target: "remote", condition: "private visibility; push only after user approval"}}
