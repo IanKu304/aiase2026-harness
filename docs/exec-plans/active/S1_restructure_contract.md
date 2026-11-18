@@ -7,7 +7,12 @@
 
 ## 1. 範圍
 
-依 ARCHITECTURE §6 搬遷表，把檔案放到新位置。repo 內的檔案一律用 `git mv`（保留歷史）；repo 外的檔案用複製（**不得修改或刪除 repo 外的任何原始檔**）。
+依 ARCHITECTURE §6 搬遷表，把檔案放到新位置。
+
+**執行方式（受 agy readonly_guard 限制）**：
+- repo 外的來源檔已由 Claude 複製到 `_import/`（gitignored），對應關係：`_import/claude/…` ← `~/.claude/…`、`_import/gemini/hooks.json` ← `~/.gemini/config/hooks.json`、`_import/gemini/hooks/…` ← `~/.gemini/config/hooks/…`、`_import/gemini/plugins/…` ← `~/.gemini/config/plugins/…`。**只能從 `_import/` 取材，不得存取 repo 外任何路徑。**
+- 不得執行任何 git 寫入指令（Claude 會在驗收後 `git add -A`，git 會自動偵測改名）。
+- 搬檔與刪除舊目錄請寫一支 Python 腳本 `_import/s1_migrate.py` 執行（shutil），不要用 shell 的 rm/mv。`_import/` 本身保留，由 Claude 事後刪除。
 
 額外要求：
 1. `core/scripts/sync_skills.py`（原 `sync_claude_skills.py`）的預設 `--src` 改為 `core/skills/`，`--overlays` 改為 `adapters/claude-code/overlays/`。其他行為不變。

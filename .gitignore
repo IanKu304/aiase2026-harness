@@ -13,3 +13,6 @@ local/*
 .env
 .env.*
 !.env.example
+
+# S1 搬遷用的暫存副本（含敏感路徑），永不提交
+_import/

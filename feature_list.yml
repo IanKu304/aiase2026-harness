@@ -9,14 +9,14 @@ tasks:
     writes: ["core/", "adapters/", "packs/", "local/", "tests/", ".gitignore"]
     sprint_contract:
       proposed_by: "claude"
-      approved_by: ""
-      signed: false
+      approved_by: "user (2026-11-18)"
+      signed: true
       doc: "docs/exec-plans/active/S1_restructure_contract.md"
       verification_cmd: "python -m pytest tests -q && python core/scripts/sensitive_scan.py"
     evaluation_criteria:
       version: 1
-      frozen: false
-      criteria_hash: ""
+      frozen: true
+      criteria_hash: "sha256:40014c816e19dcc156c77af86b17a7ac51a5a57992cdabc18e4811e1b78aaa2c"
       hard_checks:
         - {id: S1-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed, passed >= 86"}}
         - {id: S1-C02, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0"}}
