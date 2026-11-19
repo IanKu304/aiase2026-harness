@@ -18,12 +18,16 @@ HARNESS_GUARD_FILENAMES: tuple[str, ...] = (
 
 
 def _normalize_for_match(text: str, home: Path | None = None) -> str:
-    """Normalize backslashes, expand ~ and $HOME to home's posix path, and fold case on Windows."""
+    """Normalize backslashes, expand leading ~ and $HOME to home's posix path, and fold case on Windows."""
     s = text.replace("\\", "/")
     if home is not None:
         home_posix = home.as_posix().rstrip("/")
         s = re.sub(r'(^|[\s"\'(])~(?=/|$)', lambda m: f"{m.group(1)}{home_posix}", s)
-        s = s.replace("${HOME}", home_posix).replace("$HOME", home_posix)
+        s = re.sub(
+            r'(^|[\s"\'(=])(?:\$\{HOME\}|\$HOME)(?=/|$)',
+            lambda m: f"{m.group(1)}{home_posix}",
+            s,
+        )
     if os.name == "nt":
         s = s.lower()
     return s
@@ -57,20 +61,22 @@ def _is_managed_or_legacy_command(cmd: str, home: Path | None = None) -> bool:
     return False
 
 
+def _is_managed_or_legacy_hook(hook: Any, home: Path | None = None) -> bool:
+    """Return True if a single hook dict belongs to aiase-harness (current or legacy)."""
+    if not isinstance(hook, dict):
+        return False
+    cmd = hook.get("command")
+    return isinstance(cmd, str) and _is_managed_or_legacy_command(cmd, home)
+
+
 def _is_managed_or_legacy_hook_entry(entry: Any, home: Path | None = None) -> bool:
-    """Return True if a PreToolUse hook entry belongs to aiase-harness (current or legacy)."""
+    """Return True if all hooks in an entry belong to aiase-harness (current or legacy)."""
     if not isinstance(entry, dict):
         return False
     hooks = entry.get("hooks")
-    if not isinstance(hooks, list):
+    if not isinstance(hooks, list) or not hooks:
         return False
-    for hook in hooks:
-        if not isinstance(hook, dict):
-            continue
-        cmd = hook.get("command")
-        if isinstance(cmd, str) and _is_managed_or_legacy_command(cmd, home):
-            return True
-    return False
+    return all(_is_managed_or_legacy_hook(hook, home) for hook in hooks)
 
 
 def _merge_string_list(
@@ -146,9 +152,19 @@ def merge_claude_settings(
             cur_entries = dst_hooks.get(event_name, [])
             if not isinstance(cur_entries, list):
                 cur_entries = []
-            kept = [
-                e for e in cur_entries if not _is_managed_or_legacy_hook_entry(e, home)
-            ]
+            kept: list[Any] = []
+            for e in cur_entries:
+                if not isinstance(e, dict) or not isinstance(e.get("hooks"), list):
+                    kept.append(e)
+                    continue
+                hooks_list = e["hooks"]
+                remaining = [h for h in hooks_list if not _is_managed_or_legacy_hook(h, home)]
+                if len(remaining) == len(hooks_list):
+                    kept.append(e)
+                elif remaining:
+                    updated_entry = copy.deepcopy(e)
+                    updated_entry["hooks"] = remaining
+                    kept.append(updated_entry)
             for entry in frag_entries:
                 copied = copy.deepcopy(entry)
                 if copied not in kept:

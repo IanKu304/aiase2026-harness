@@ -5,12 +5,14 @@ from __future__ import annotations
 import json
 import os
 import shutil
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from harness.actions import Action, Context, CopyFile, CopyTree, ManagedBlock, MergeJson
 from harness.manifest import (
+    atomic_write_bytes,
     backup_target_once,
     get_repo_commit,
     load_manifest,
@@ -34,36 +36,77 @@ class _UndoEntry:
 class ExecutionRollbackError(RuntimeError):
     """Raised when execution fails and rollback has completed."""
 
-    def __init__(self, reverted_count: int, warnings: list[str], cause: Exception) -> None:
+    def __init__(
+        self,
+        reverted_count: int,
+        warnings: list[str],
+        cause: BaseException,
+        rollback_failures: list[tuple[Path, str]] | None = None,
+    ) -> None:
         super().__init__(str(cause))
         self.reverted_count = reverted_count
         self.warnings = warnings
         self.cause = cause
+        self.rollback_failures: list[tuple[Path, str]] = rollback_failures or []
 
 
 def read_tree_files(root: Path, exclude_names: frozenset[str] = frozenset()) -> dict[str, bytes]:
-    """Read all files under root as {posix_relpath: bytes}, excluding specified path parts."""
+    """Read all regular files under root as {posix_relpath: bytes}, never following symlinks."""
     files: dict[str, bytes] = {}
-    if not root.is_dir():
+    if root.is_symlink() or not root.is_dir():
         return files
-    for p in sorted(root.rglob("*")):
-        if not p.is_file():
-            continue
-        rel = p.relative_to(root)
-        if any(part in exclude_names for part in rel.parts):
-            continue
-        files[rel.as_posix()] = p.read_bytes()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=False):
+        cur_dir = Path(dirpath)
+        dirnames[:] = sorted(
+            d
+            for d in dirnames
+            if d not in exclude_names and not (cur_dir / d).is_symlink()
+        )
+        for fname in sorted(filenames):
+            if fname in exclude_names:
+                continue
+            fpath = cur_dir / fname
+            if fpath.is_symlink() or not fpath.is_file():
+                continue
+            rel_posix = fpath.relative_to(root).as_posix()
+            files[rel_posix] = fpath.read_bytes()
     return files
 
 
-def _assert_under_home(dst: Path, home: Path) -> None:
-    """Ensure every write target is strictly inside Context.home."""
+def _assert_under_home(dst: Path, home: Path, *, check_symlinks: bool = True) -> None:
+    """Ensure dst resolves strictly inside home (not equal to home) and has no symlink components."""
     dst_res = dst.resolve()
     home_res = home.resolve()
+    if dst_res == home_res:
+        raise ValueError(f"Refusing to target --home itself: {dst_res}")
     try:
         dst_res.relative_to(home_res)
     except ValueError as exc:
-        raise ValueError(f"Refusing to write outside --home ({home_res}): {dst_res}") from exc
+        raise ValueError(f"Refusing path outside --home ({home_res}): {dst_res}") from exc
+    if check_symlinks:
+        try:
+            rel = dst.relative_to(home)
+        except ValueError as exc:
+            raise ValueError(f"Refusing path not lexically under --home ({home}): {dst}") from exc
+        if ".." in rel.parts:
+            raise ValueError(f"Refusing '..' in destination path: {dst}")
+        cur = home
+        for part in rel.parts:
+            cur = cur / part
+            if cur.is_symlink():
+                raise ValueError(f"Refusing symlink in destination path: {cur}")
+
+
+def _assert_tree_no_symlinks(dst: Path, rel_paths: Iterable[str]) -> None:
+    """Ensure no existing path component under dst for rel_paths is a symlink."""
+    if dst.is_symlink():
+        raise ValueError(f"Refusing symlink in destination path: {dst}")
+    for rel_posix in rel_paths:
+        cur = dst
+        for part in Path(rel_posix).parts:
+            cur = cur / part
+            if cur.is_symlink():
+                raise ValueError(f"Refusing symlink in destination path: {cur}")
 
 
 def _cleanup_empty_parents(path: Path, home: Path) -> None:
@@ -143,8 +186,7 @@ def _compute_action_result(
 
 
 def _apply_bytes_write(dst: Path, data: bytes) -> None:
-    dst.parent.mkdir(parents=True, exist_ok=True)
-    dst.write_bytes(data)
+    atomic_write_bytes(dst, data)
 
 
 def _apply_tree_write(
@@ -152,11 +194,14 @@ def _apply_tree_write(
     desired_tree: dict[str, bytes],
     preserve_dst_names: frozenset[str],
 ) -> None:
+    _assert_tree_no_symlinks(dst, desired_tree.keys())
     dst.mkdir(parents=True, exist_ok=True)
     existing_tree = read_tree_files(dst)
     for rel_posix in sorted(existing_tree.keys(), reverse=True):
         if rel_posix not in desired_tree and rel_posix not in preserve_dst_names:
             stale_path = dst / rel_posix
+            if stale_path.is_symlink():
+                raise ValueError(f"Refusing symlink in destination path: {stale_path}")
             stale_path.unlink(missing_ok=True)
             parent = stale_path.parent
             while parent != dst:
@@ -169,8 +214,7 @@ def _apply_tree_write(
     for rel_posix, data in sorted(desired_tree.items()):
         target = dst / rel_posix
         if not target.is_file() or target.read_bytes() != data:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes(data)
+            _apply_bytes_write(target, data)
 
 
 def _restore_undo_entry(entry: _UndoEntry, home: Path) -> None:
@@ -186,11 +230,9 @@ def _restore_undo_entry(entry: _UndoEntry, home: Path) -> None:
         entry.dst.mkdir(parents=True, exist_ok=True)
         for rel_posix, data in entry.prev_tree.items():
             p = entry.dst / rel_posix
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes(data)
+            _apply_bytes_write(p, data)
     elif not entry.is_dir and entry.prev_bytes is not None:
-        entry.dst.parent.mkdir(parents=True, exist_ok=True)
-        entry.dst.write_bytes(entry.prev_bytes)
+        _apply_bytes_write(entry.dst, entry.prev_bytes)
 
     if entry.created_backup is not None and entry.created_backup.exists():
         if entry.created_backup.is_dir():
@@ -213,6 +255,10 @@ def plan_changes(actions: list[Action]) -> tuple[int, list[str]]:
 
 def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]]:
     """Execute all planned actions with backup, manifest recording, and rollback on failure."""
+    _assert_under_home(ctx.runtime_home, ctx.home)
+    for action in actions:
+        _assert_under_home(action.dst, ctx.home)
+
     fail_at_raw = os.environ.get("AIASE_HARNESS_FAIL_AT", "").strip()
     fail_at: int | None = int(fail_at_raw) if fail_at_raw else None
 
@@ -234,8 +280,6 @@ def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]
 
     try:
         for idx, action in enumerate(actions, start=1):
-            _assert_under_home(action.dst, ctx.home)
-
             if fail_at is not None and idx == fail_at:
                 raise RuntimeError(f"Injected failure at action {idx}")
 
@@ -248,21 +292,37 @@ def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]
             prev_bytes = action.dst.read_bytes() if (not is_dir and action.dst.is_file()) else None
             prev_tree = read_tree_files(action.dst) if (is_dir and action.dst.is_dir()) else None
 
-            created_backup: Path | None = None
+            if is_dir:
+                assert isinstance(desired, dict)
+                _assert_tree_no_symlinks(action.dst, desired.keys())
+
             prev_record = existing_items_by_dst.get(dst_rel)
+            pending_backup_path: Path | None = None
+            if prev_record is None and dst_existed_before_run:
+                candidate_backup = backups_dir / dst_rel
+                if not candidate_backup.exists():
+                    pending_backup_path = candidate_backup
+
+            undo_entry = _UndoEntry(
+                dst=action.dst,
+                existed_before_run=dst_existed_before_run,
+                is_dir=is_dir,
+                prev_bytes=prev_bytes,
+                prev_tree=prev_tree,
+                created_backup=pending_backup_path,
+            )
+            undo_log.append(undo_entry)
+
             if prev_record is not None:
                 existed_before_first = bool(prev_record.get("existed_before", False))
                 backup_rel = prev_record.get("backup_rel")
             else:
                 existed_before_first = dst_existed_before_run
-                if existed_before_first and changed > 0:
+                if existed_before_first:
                     backup_rel, created_backup = backup_target_once(
                         action.dst, ctx.home, backups_dir
                     )
-                elif existed_before_first:
-                    backup_rel, created_backup = backup_target_once(
-                        action.dst, ctx.home, backups_dir
-                    )
+                    undo_entry.created_backup = created_backup
                 else:
                     backup_rel = None
 
@@ -274,17 +334,6 @@ def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]
                     assert isinstance(desired, bytes)
                     _apply_bytes_write(action.dst, desired)
                 total_changes += changed
-
-            undo_log.append(
-                _UndoEntry(
-                    dst=action.dst,
-                    existed_before_run=dst_existed_before_run,
-                    is_dir=is_dir,
-                    prev_bytes=prev_bytes,
-                    prev_tree=prev_tree,
-                    created_backup=created_backup,
-                )
-            )
 
             manifest_items.append(
                 {
@@ -305,18 +354,34 @@ def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]
         )
         return total_changes, all_warnings
 
-    except Exception as exc:
+    except (Exception, KeyboardInterrupt) as exc:
+        rollback_failures: list[tuple[Path, str]] = []
         for entry in reversed(undo_log):
-            _restore_undo_entry(entry, ctx.home)
+            try:
+                _restore_undo_entry(entry, ctx.home)
+            except Exception as rb_exc:
+                rollback_failures.append((entry.dst, str(rb_exc)))
         if not backups_existed and backups_dir.exists():
-            shutil.rmtree(backups_dir, ignore_errors=True)
+            try:
+                shutil.rmtree(backups_dir)
+            except OSError as rb_exc:
+                rollback_failures.append((backups_dir, str(rb_exc)))
         if not runtime_home_existed and ctx.runtime_home.exists():
-            shutil.rmtree(ctx.runtime_home, ignore_errors=True)
-        raise ExecutionRollbackError(len(undo_log), all_warnings, exc) from exc
+            try:
+                shutil.rmtree(ctx.runtime_home)
+            except OSError as rb_exc:
+                rollback_failures.append((ctx.runtime_home, str(rb_exc)))
+        raise ExecutionRollbackError(
+            len(undo_log),
+            all_warnings,
+            exc,
+            rollback_failures=rollback_failures,
+        ) from exc
 
 
 def uninstall_from_manifest(ctx: Context) -> int:
     """Restore pre-install state using manifest.json and remove runtime_home."""
+    _assert_under_home(ctx.runtime_home, ctx.home)
     manifest_path = ctx.runtime_home / "manifest.json"
     if not manifest_path.is_file():
         if ctx.runtime_home.exists():
@@ -326,20 +391,32 @@ def uninstall_from_manifest(ctx: Context) -> int:
     manifest = load_manifest(manifest_path)
     assert manifest is not None
     backups_dir = ctx.runtime_home / "backups"
-    changes = 0
-
     items = manifest.get("items", [])
+    if not isinstance(items, list):
+        raise ValueError("Invalid manifest items list")
+
+    validated_items: list[tuple[Path, bool, Path | None]] = []
     for item in reversed(items):
         if not isinstance(item, dict):
             continue
         dst_rel = item.get("dst")
-        if not isinstance(dst_rel, str):
-            continue
+        if not isinstance(dst_rel, str) or not dst_rel or Path(dst_rel).is_absolute():
+            raise ValueError(f"Invalid manifest dst path: {dst_rel!r}")
         dst = ctx.home / dst_rel
         _assert_under_home(dst, ctx.home)
         existed_before = bool(item.get("existed_before", False))
         backup_rel = item.get("backup_rel")
+        backup_path: Path | None = None
+        if existed_before and backup_rel is not None:
+            if not isinstance(backup_rel, str) or not backup_rel or Path(backup_rel).is_absolute():
+                raise ValueError(f"Invalid manifest backup_rel path: {backup_rel!r}")
+            backup_path = backups_dir / backup_rel
+            _assert_under_home(backup_path, ctx.home)
+            _assert_under_home(backup_path, backups_dir)
+        validated_items.append((dst, existed_before, backup_path))
 
+    changes = 0
+    for dst, existed_before, backup_path in validated_items:
         if not existed_before:
             if dst.is_dir():
                 changes += len(read_tree_files(dst))
@@ -349,16 +426,14 @@ def uninstall_from_manifest(ctx: Context) -> int:
                 changes += 1
                 dst.unlink()
                 _cleanup_empty_parents(dst, ctx.home)
-        elif isinstance(backup_rel, str):
-            backup_path = backups_dir / backup_rel
+        elif backup_path is not None:
             if backup_path.is_dir():
                 if dst.is_dir():
                     shutil.rmtree(dst)
                 shutil.copytree(backup_path, dst)
                 changes += len(read_tree_files(dst))
             elif backup_path.is_file():
-                dst.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(backup_path, dst)
+                _apply_bytes_write(dst, backup_path.read_bytes())
                 changes += 1
 
     if ctx.runtime_home.exists():

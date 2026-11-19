@@ -209,11 +209,19 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.uninstall:
         if not args.yes:
-            reply = input("Uninstall aiase-harness and restore backups? [y/N]: ").strip().lower()
+            try:
+                reply = input("Uninstall aiase-harness and restore backups? [y/N]: ").strip().lower()
+            except KeyboardInterrupt:
+                print("[ERROR] interrupted by user", file=sys.stderr)
+                return 130
             if reply not in ("y", "yes"):
                 print("[SUMMARY] 0 changes")
                 return 0
-        changes = uninstall_from_manifest(ctx)
+        try:
+            changes = uninstall_from_manifest(ctx)
+        except (ValueError, OSError) as exc:
+            print(f"[ERROR] {exc}", file=sys.stderr)
+            return 1
         print(f"[SUMMARY] {changes} changes")
         return 0
 
@@ -264,6 +272,9 @@ def main(argv: list[str] | None = None) -> int:
         except EOFError:
             print("[ERROR] use --yes for non-interactive install")
             return 2
+        except KeyboardInterrupt:
+            print("[ERROR] interrupted by user", file=sys.stderr)
+            return 130
         if reply not in ("y", "yes"):
             print("[SUMMARY] 0 changes")
             return 0
@@ -274,7 +285,15 @@ def main(argv: list[str] | None = None) -> int:
         for w in warnings + err.warnings:
             print(w)
         print(f"[ROLLBACK] {err.reverted_count} actions reverted")
+        for failed_path, reason in err.rollback_failures:
+            print(f"[ERROR] rollback failed for {failed_path}: {reason}", file=sys.stderr)
+        if isinstance(err.cause, KeyboardInterrupt):
+            print("[ERROR] interrupted by user", file=sys.stderr)
+            return 130
         print(f"[ERROR] {err.cause}", file=sys.stderr)
+        return 1
+    except (ValueError, OSError) as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
         return 1
 
     warnings.extend(exec_warnings)

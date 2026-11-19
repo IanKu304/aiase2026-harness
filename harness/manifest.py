@@ -4,10 +4,35 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Any
+
+
+def atomic_write_bytes(dst: Path, data: bytes) -> None:
+    """Write data to a temporary file in dst.parent, then atomically os.replace to dst."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(
+        prefix=f".{dst.name}.",
+        suffix=".tmp",
+        dir=str(dst.parent),
+    )
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, dst)
+    except BaseException:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -87,8 +112,7 @@ def write_manifest_if_changed(
             return False
     if manifest_path.is_file() and manifest_path.read_bytes() == new_bytes:
         return False
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
-    manifest_path.write_bytes(new_bytes)
+    atomic_write_bytes(manifest_path, new_bytes)
     return True
 
 

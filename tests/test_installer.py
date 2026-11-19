@@ -334,7 +334,7 @@ def test_c05_legacy_migration_keeps_user_hook_in_same_entry(tmp_path: Path) -> N
     settings = json.loads(settings_path.read_text(encoding="utf-8"))
     user_hook = {"type": "command", "command": 'python "~/.claude/hooks/my_shared_entry_hook.py"', "timeout": 5}
     settings["hooks"]["PreToolUse"].append({
-        "matcher": "Edit",
+        "matcher": "SharedEntryProbe",
         "hooks": [
             {"type": "command", "command": 'python -X utf8 -I "~/.claude/hooks/realdata_guard.py"', "timeout": 10},
             user_hook,
@@ -348,7 +348,7 @@ def test_c05_legacy_migration_keeps_user_hook_in_same_entry(tmp_path: Path) -> N
     after = json.loads(settings_path.read_text(encoding="utf-8"))
     all_hooks = [h for e in after["hooks"]["PreToolUse"] for h in e.get("hooks", [])]
     assert all_hooks.count(user_hook) == 1
-    edit_entries = [e for e in after["hooks"]["PreToolUse"] if e.get("matcher") == "Edit"]
+    edit_entries = [e for e in after["hooks"]["PreToolUse"] if e.get("matcher") == "SharedEntryProbe"]
     assert len(edit_entries) == 1 and edit_entries[0]["hooks"] == [user_hook]
 
 

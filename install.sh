@@ -8,8 +8,10 @@ find_python() {
     local candidate
     for candidate in python3 python; do
         if command -v "$candidate" >/dev/null 2>&1; then
-            echo "$candidate"
-            return 0
+            if "$candidate" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' >/dev/null 2>&1; then
+                echo "$candidate"
+                return 0
+            fi
         fi
     done
     return 1
@@ -18,15 +20,6 @@ find_python() {
 PYTHON_EXE=""
 if ! PYTHON_EXE="$(find_python)"; then
     echo "[ERROR] Python 3.10+ not found. Please install Python 3.10 or newer." >&2
-    exit 1
-fi
-
-PY_VER="$("$PYTHON_EXE" -c 'import sys; print(f"{sys.version_info[0]}.{sys.version_info[1]}")')"
-PY_MAJOR="${PY_VER%%.*}"
-PY_MINOR="${PY_VER#*.}"
-
-if [ "$PY_MAJOR" -lt 3 ] || { [ "$PY_MAJOR" -eq 3 ] && [ "$PY_MINOR" -lt 10 ]; }; then
-    echo "[ERROR] Python 3.10+ is required (found ${PY_VER})." >&2
     exit 1
 fi
 
