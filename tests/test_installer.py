@@ -326,6 +326,32 @@ def test_c05_absolute_legacy_hook_path_migrated(tmp_path: Path, style: str) -> N
     assert len(realdata) == 1, cmds
 
 
+def test_c05_legacy_migration_keeps_user_hook_in_same_entry(tmp_path: Path) -> None:
+    """A legacy guard sharing a matcher entry with a user hook must not take the user hook with it."""
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    settings_path = home / ".claude" / "settings.json"
+    settings = json.loads(settings_path.read_text(encoding="utf-8"))
+    user_hook = {"type": "command", "command": 'python "~/.claude/hooks/my_shared_entry_hook.py"', "timeout": 5}
+    settings["hooks"]["PreToolUse"].append({
+        "matcher": "Edit",
+        "hooks": [
+            {"type": "command", "command": 'python -X utf8 -I "~/.claude/hooks/realdata_guard.py"', "timeout": 10},
+            user_hook,
+        ],
+    })
+    settings_path.write_text(json.dumps(settings, indent=2), encoding="utf-8", newline="\n")
+
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+    after = json.loads(settings_path.read_text(encoding="utf-8"))
+    all_hooks = [h for e in after["hooks"]["PreToolUse"] for h in e.get("hooks", [])]
+    assert all_hooks.count(user_hook) == 1
+    edit_entries = [e for e in after["hooks"]["PreToolUse"] if e.get("matcher") == "Edit"]
+    assert len(edit_entries) == 1 and edit_entries[0]["hooks"] == [user_hook]
+
+
 def test_c06_dry_run_makes_no_changes(tmp_path: Path) -> None:
     home = _copy_fixture_home(tmp_path)
     local_dir = _copy_fixture_local(tmp_path)
