@@ -105,3 +105,18 @@ C02 乾淨安裝（含 hook 路徑存在、`{{RUNTIME_HOME}}` 已替換）、C03
 | S2-C14 | CLAUDE.md 受管區塊外文字逐位元組不變 |
 | S2-C15 | 同名 skill 被備份，uninstall 後逐位元組還原 |
 | S2-C16 | S2b 完成後 `tests/` 的 sha256 與 S2a 凍結時相同 |
+
+### F. S2a 後的 Planner 決定（2026-11-19，回應 Test Author 提出的歧義）
+
+1. **冪等包含 manifest**：0 changes 時不得重寫任何檔案，包括 `manifest.json`（不得因時間戳而變動）。
+2. **故障注入的 action 數**：`--dry-run` 必須在 `[SUMMARY]` 之前印一行 `[PLAN] <k> actions`（k = 實際安裝時會執行的 action 總數，k ≥ 2）。`AIASE_HARNESS_FAIL_AT=N` 中 N > k 時不注入故障。
+3. **輸出串流**：agent 行、`[PLAN]`、`[SUMMARY]` 一律 stdout；`[WARN]`、`[ERROR]` 可在 stdout 或 stderr。
+4. **受管區塊與位元組還原**：安裝時區塊附加在檔尾（原檔非空且不以 `\n` 結尾時，先補一個 `\n` 分隔）。uninstall 必須讓檔案逐位元組回到安裝前（manifest 記錄安裝前的內容或其備份）；安裝前檔案不存在者，uninstall 刪除該檔。
+5. **換行**：安裝器寫出的文字一律 `\n`；測試比對 repo 內的文字時會先把 CRLF 正規化。
+6. **回滾可觀察**：故障注入觸發時，stdout 必須印 `[ROLLBACK] <m> actions reverted`，m = 在失敗前已執行的 action 數（= N−1）。
+7. **hook 條目完整相等**：合併後的受管 hook 條目必須與（替換佔位符後的）fragment/template 條目**整個物件相等**（含 `matcher`、`timeout`、`onFailure`），且每個受管條目恰好出現一次。
+9. **runtime home 內不得有任何時間戳或非確定性內容**（覆蓋 ARCHITECTURE §3.3 的 `backups/<timestamp>/`）：
+   - 備份路徑為 `backups/<目的地相對於 HOME 的 posix 路徑>`。
+   - 同一目的地只保留**第一次**安裝前的原始備份；重新安裝/升級時不得覆寫它（uninstall 永遠還原到最初狀態）。
+   - `manifest.json` 只含確定性欄位（例如 repo commit、action 清單、sha256、備份路徑），以排序鍵輸出。兩次在相同起始狀態上的獨立安裝必須產生逐位元組相同的 HOME 檔案樹。
+8. **env 衝突**：目的地 `env` 已有同名但不同值的 key → 保留原值，印 `[WARN] env <KEY> kept existing value`。

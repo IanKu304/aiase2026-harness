@@ -16,7 +16,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "6f56465924dbf1d959cf5207d684b2db53cd09657615fcea6ddb3a2f58b9da98"
+      criteria_hash: "4abca096013e7e50c85a7e7dff372c552adf594ee97e731f6260783bc7ce07c7"
       hard_checks:
         - {id: S1-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed, passed >= 86"}}
         - {id: S1-C02, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0"}}
@@ -37,19 +37,21 @@ tasks:
     writes: ["install.py", "install.ps1", "install.sh", "harness/", "adapters/claude-code/adapter.py", "adapters/antigravity/adapter.py", "tests/test_installer*.py", "tests/fixtures/installer/"]
     sprint_contract:
       proposed_by: "claude"
-      approved_by: ""
-      signed: false
+      approved_by: "user (2026-11-19); tests SIGNED by reviewer r2"
+      signed: true
       doc: "docs/exec-plans/active/S2_installer_contract.md"
       verification_cmd: "python -m pytest tests -q"
+      tests_frozen: ["tests/test_installer.py", "tests/fixtures/installer/"]
     evaluation_criteria:
       version: 1
-      frozen: false
-      criteria_hash: ""
+      frozen: true
+      criteria_hash: "d99eee59338a7a1f5a0589decb30f33f6b8d064473f2239eb9b2a0ac825bf0dc"
       hard_checks:
         - {id: S2-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed"}}
         - {id: S2-C03, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "idempotent"}}
         - {id: S2-C07, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "uninstall restores exact tree"}}
         - {id: S2-C08, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "rollback on failure"}}
+        - {id: S2-C16, severity: blocker, check: {type: invariant, target: "tests/", condition: "sha256 unchanged after S2b"}}
       edge_cases: ["見 PRD §6"]
 
   - id: s3_more_adapters

@@ -1,0 +1,30 @@
+{
+  "realdata-guard": {
+    "PreToolUse": [
+      {
+        "matcher": ".*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 -I \"~/.gemini/config/hooks/realdata_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "custom-user-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"~/.gemini/config/hooks/my_user_hook.py\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

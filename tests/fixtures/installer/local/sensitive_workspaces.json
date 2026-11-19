@@ -1,0 +1,6 @@
+{
+  "_comment": "Fixture sensitive workspaces for installer acceptance tests.",
+  "sensitive_workspaces": [
+    "D:\\sample\\project_a"
+  ]
+}

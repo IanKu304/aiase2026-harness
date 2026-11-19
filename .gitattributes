@@ -1,0 +1,2 @@
+# 安裝器測試以位元組比對 fixture，禁止 checkout 時轉換換行
+tests/fixtures/** -text

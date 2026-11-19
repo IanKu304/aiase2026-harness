@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(python \"C:/Users/someone/.gemini/config/plugins/A02_aiase-harness/scripts/agy_guard.py\" -- agy -p *)",
+      "Bash(pytest *)"
+    ]
+  },
+  "agentPushNotifEnabled": true,
+  "env": {
+    "DISABLE_TELEMETRY": "0"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"~/.claude/hooks/custom_lint.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 \"C:/Users/someone/.gemini/config/plugins/A02_aiase-harness/scripts/claude_hook_agy_gate.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 -I \"~/.claude/hooks/realdata_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"~/.claude/hooks/custom_format.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
