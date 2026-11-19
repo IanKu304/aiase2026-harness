@@ -32,8 +32,8 @@ tasks:
     stage: 2
     depends_on: [s1_restructure]
     skills: [agy-delegate]
-    status: pending
-    attempts: 0
+    status: passed
+    attempts: 2
     writes: ["install.py", "install.ps1", "install.sh", "harness/", "adapters/claude-code/adapter.py", "adapters/antigravity/adapter.py", "tests/test_installer*.py", "tests/fixtures/installer/"]
     sprint_contract:
       proposed_by: "claude"

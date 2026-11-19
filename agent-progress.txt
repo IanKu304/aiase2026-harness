@@ -11,11 +11,13 @@ Open:
 - Codex/Cursor hook 能力未查證（S3）。
 
 Next session should:
-1. 寫 S2 contract 的實作前檢查：readonly_guard 預設從「自己所在目錄」讀 sensitive_workspaces.json
-   （或環境變數 READONLY_GUARD_SENSITIVE），安裝器要把 local/sensitive_workspaces.json 複製到 runtime guards/，
-   local 沒有實際檔案時要警告。這點 S2 contract 尚未寫明，委派前補進 §2。
-2. S2 委派：agy_guard 用預設保護（tests、docs/product-specs）＋ --protect docs/design-docs docs/exec-plans/active。
-3. 已知誤擋（realdata_guard PATH_KEY 含 "code" → 擋 widget_code）仍未處理。
+1. Gate（使用者）：本機實機切換。步驟：`.\install.ps1 --dry-run` → 檢視 → `.\install.ps1` →
+   Claude 以裸跑 `agy -p` 驗 agy_gate 被擋、agy 以讀檔指令驗 readonly_guard 被擋 → 通過才退役 A02 與 ~/.claude/hooks。
+   注意：local/sensitive_workspaces.json 已就位（gitignored）。
+2. harness_check C4 設計問題：criteria_hash 涵蓋整個 tests/，每加新測試就讓已 passed 任務失效。
+   建議 status: passed 的任務略過 hash 檢查，或 hash 只算該任務 tests_frozen。
+3. realdata_guard 誤擋（PATH_KEY 含 "code" → 擋 MCP widget_code 參數文字）。
+4. S3（codex/cursor/hermes adapter，先查官方文件）與 S4（clinical pack）可開始寫 contract。
 
 == Session 2026-11-18 (cont.) S1 完成 ==
 - agy (gemini-4-hydrogen-medium) 完成 S1；Claude 確定性驗收 C01–C08 全過（139 passed / 1 skipped，SCAN-OK）。
@@ -24,3 +26,10 @@ Next session should:
 - criteria_hash 因合約允許的測試變更重新凍結。
 - 外部 drift：~/.claude/skills 的 orchestrator 被直接改成 gemini-4-hydrogen-medium；新 repo overlay 已同步，A02 未改（將退役）。
 - _import/ 暫存區已刪除。
+
+== Session 2026-11-19 S2 完成 ==
+- 流程：S2a 測試（agy test author，reviewer 退回 1 次後 SIGNED）→ 凍結 → S2b 實作（agy generator，重試 2 次）→ reviewer 退回 1 次後 SIGNED。
+- 162 passed / 1 skipped；tests/ hash 在 S2b 期間未變（C16）；SCAN-OK；HARNESS-PASS。
+- 以真實設定副本（temp HOME）實測抓到測試未涵蓋的 bug：舊 guard 以絕對路徑記錄 → 未遷移 → 重複且帶 onFailure:block。已補測試＋修正（合約 F.10）。
+- reviewer 抓到：非原子寫入、Ctrl+C 不回滾、路徑邊界、整條 matcher entry 被刪。已修（F.11、F.12）；KeyboardInterrupt 與 symlink 部分僅靠 reviewer 確認，無黑箱測試。
+- Planner 自身失誤：shared-entry 測試的 matcher 與 fixture 衝突，agy 指出後已修正。
