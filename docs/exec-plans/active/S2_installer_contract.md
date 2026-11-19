@@ -47,3 +47,61 @@
 ## 4. Gate（使用者）
 
 S2 測試全綠後，由使用者決定是否在本機實機切換：`install.ps1 --dry-run` → 檢視 → 安裝 → Claude 以一個應被 `agy_gate` 擋下的呼叫、agy 以一個應被 `readonly_guard` 擋下的呼叫驗證。通過才退役 A02。
+
+---
+
+## 修訂 v2（2026-11-19，優先於上文）
+
+### A. 拆成兩段（防止 Generator 自己寫會過的測試）
+
+| 段 | 執行者 | 可寫入 | 唯讀 |
+|---|---|---|---|
+| **S2a 驗收測試** | agy（獨立一次委派） | `tests/test_installer.py`、`tests/fixtures/installer/**` | 其他全部 |
+| **S2b 實作** | agy（另一次委派） | §1 清單中**除了** tests 以外的檔案 | `tests/`（agy_guard 保護）、`docs/` |
+
+S2a 完成後由 Claude 審查並凍結 criteria_hash；S2b 不得修改任何測試。
+
+### B. 黑箱介面（S2a 只能透過這個介面測試，不得 import `harness/` 內部模組）
+
+```
+python install.py --home H [--yes] [--agents auto|claude,agy] [--packs clinical]
+                  [--local-dir DIR] [--dry-run] [--uninstall]
+```
+
+- `--local-dir`：使用者本機設定所在目錄，預設 `<repo>/local`。測試一律傳 tmp 目錄。
+- exit code：`0` 成功；`1` 執行失敗（已回滾）；`2` 參數錯誤（例如未知的 agent 名稱）。
+- 非互動：未加 `--yes` 且 stdin 不是 TTY → 印 `[ERROR] use --yes for non-interactive install`，exit 2，不寫任何檔案。
+- 輸出格式（逐行，測試可比對）：
+  - 每個 agent 一行：`[claude] installed`、`[agy] skipped (not detected)`，或 dry-run 時 `[claude] would install`。
+  - 最後一行：`[SUMMARY] <n> changes`（n = 實際改變內容的目的地檔案數；dry-run 時為「將會改變」的數量）。
+  - 警告：`[WARN] ...`。
+- **故障注入（僅供測試）**：環境變數 `AIASE_HARNESS_FAIL_AT=N` → 在執行第 N 個 action（從 1 起算）之前拋出例外。必須走正常的回滾流程，exit 1。
+- `--packs clinical`：S2 只需能解析並在摘要印 `[WARN] pack 'clinical' not implemented yet`；未知 pack → exit 2。
+
+### C. 補充行為
+
+1. **敏感專案清單**：`<local-dir>/sensitive_workspaces.json` 存在 → 複製到 `<runtime_home>/guards/sensitive_workspaces.json`（`readonly_guard` 從自己所在目錄讀它）。不存在 → 印 `[WARN] sensitive_workspaces.json not found in local dir; readonly_guard will have no sensitive projects`，安裝照常進行。
+2. **舊 allow 條目遷移**：`permissions.allow` 中含 `A02_aiase-harness` 的字串一律移除（由 fragment 的新條目取代）。
+3. **Skills 目的地已存在**：同名 skill 目錄已存在且內容不同 → 先備份再覆蓋；uninstall 時還原備份。`SKILL_MAP` 沒列到的 skill 以原名安裝。
+4. **Runtime home 不得包含** `last_payload.json`、`__pycache__/`。
+5. **hooks.json（agy）的群組取代**：只取代 template 中出現的群組名（`readonly-guard`、`realdata-guard`）；其他群組保持原樣。
+
+### D. S2a 測試必須涵蓋（每項至少一個測試函式，名稱含括號中的 ID）
+
+C02 乾淨安裝（含 hook 路徑存在、`{{RUNTIME_HOME}}` 已替換）、C03 冪等、C04 保留使用者內容與順序、C05 舊路徑遷移（含 C.2 的 allow）、C06 dry-run 不寫檔、C07 uninstall 還原、C08 故障注入回滾（至少 N=1 與 N=最後一個附近各一）、C09 未偵測 agent、C11 敏感清單複製與缺檔警告、C12 非互動未加 `--yes`、C13 未知 agent/pack 回 exit 2、C14 CLAUDE.md 受管區塊外的使用者文字在安裝與解除安裝後都不變、C15 同名 skill 備份與還原。
+
+- 「檔案樹 hash」= tmp HOME 下所有檔案的（posix 相對路徑, sha256）排序後清單。
+- fixtures 放 `tests/fixtures/installer/`；每個測試複製 fixture 到 `tmp_path`，不得共用可變狀態。
+- 測試透過 `subprocess.run([sys.executable, "<repo>/install.py", ...])` 呼叫。
+- 在 `install.py` 不存在時，所有測試必須 **fail 或 error**，不得 skip 或 pass。
+
+### E. 追加驗收
+
+| ID | 檢查 |
+|---|---|
+| S2-C11 | 敏感清單：有檔時複製到 runtime guards；無檔時印 WARN 且 exit 0 |
+| S2-C12 | 非 TTY 且無 `--yes` → exit 2、HOME 檔案樹不變 |
+| S2-C13 | `--agents foo` 或 `--packs foo` → exit 2 |
+| S2-C14 | CLAUDE.md 受管區塊外文字逐位元組不變 |
+| S2-C15 | 同名 skill 被備份，uninstall 後逐位元組還原 |
+| S2-C16 | S2b 完成後 `tests/` 的 sha256 與 S2a 凍結時相同 |

@@ -16,3 +16,6 @@ local/*
 
 # S1 搬遷用的暫存副本（含敏感路徑），永不提交
 _import/
+
+# hook 除錯輸出
+last_payload.json
