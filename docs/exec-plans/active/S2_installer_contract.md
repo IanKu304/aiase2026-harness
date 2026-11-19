@@ -119,4 +119,5 @@ C02 乾淨安裝（含 hook 路徑存在、`{{RUNTIME_HOME}}` 已替換）、C03
    - 備份路徑為 `backups/<目的地相對於 HOME 的 posix 路徑>`。
    - 同一目的地只保留**第一次**安裝前的原始備份；重新安裝/升級時不得覆寫它（uninstall 永遠還原到最初狀態）。
    - `manifest.json` 只含確定性欄位（例如 repo commit、action 清單、sha256、備份路徑），以排序鍵輸出。兩次在相同起始狀態上的獨立安裝必須產生逐位元組相同的 HOME 檔案樹。
+10. **舊路徑辨識要正規化**（2026-11-19 以真實設定實測發現）：判斷 hook/allow 是否屬於舊版時，先把 command 中的 `\` 換成 `/`、展開 `~` 與 `$HOME` 為 `--home` 的 posix 路徑，Windows 上不分大小寫比對。舊版位置至少包含：`<home>/.claude/hooks/`、`<home>/.gemini/config/hooks/`、任何含 `A02_aiase-harness` 的路徑。舊 realdata hook 帶 `onFailure: block`，遺漏遷移會在舊檔刪除後擋死所有工具呼叫。
 8. **env 衝突**：目的地 `env` 已有同名但不同值的 key → 保留原值，印 `[WARN] env <KEY> kept existing value`。

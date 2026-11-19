@@ -294,6 +294,38 @@ def test_c05_legacy_hook_paths_migrated(tmp_path: Path) -> None:
     _assert_managed_settings_and_hooks(settings, hooks, runtime_posix)
 
 
+import pytest  # noqa: E402  (added by Planner after real-config dry run)
+
+
+@pytest.mark.parametrize("style", ["posix", "native"])
+def test_c05_absolute_legacy_hook_path_migrated(tmp_path: Path, style: str) -> None:
+    """Real configs store the legacy guard as an absolute path, not '~/...'."""
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    runtime_posix = (home / ".aiase-harness").as_posix()
+    legacy = home / ".claude" / "hooks" / "realdata_guard.py"
+    legacy_str = legacy.as_posix() if style == "posix" else str(legacy)
+
+    settings_path = home / ".claude" / "settings.json"
+    raw = settings_path.read_text(encoding="utf-8")
+    assert "~/.claude/hooks/realdata_guard.py" in raw
+    settings_path.write_text(
+        raw.replace("~/.claude/hooks/realdata_guard.py", legacy_str.replace("\\", "\\\\")),
+        encoding="utf-8",
+        newline="\n",
+    )
+
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+
+    settings = json.loads(settings_path.read_text(encoding="utf-8"))
+    cmds = _extract_commands(settings["hooks"]["PreToolUse"])
+    norm_cmds = [c.replace("\\", "/").lower() for c in cmds]
+    assert not any("/.claude/hooks/realdata_guard.py" in c for c in norm_cmds), cmds
+    realdata = [c for c in cmds if c.endswith(f'{runtime_posix}/guards/realdata_guard.py"')]
+    assert len(realdata) == 1, cmds
+
+
 def test_c06_dry_run_makes_no_changes(tmp_path: Path) -> None:
     home = _copy_fixture_home(tmp_path)
     local_dir = _copy_fixture_local(tmp_path)
