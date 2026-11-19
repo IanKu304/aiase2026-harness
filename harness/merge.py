@@ -3,19 +3,61 @@
 from __future__ import annotations
 
 import copy
+import os
+import re
+from pathlib import Path
 from typing import Any
 
 from harness.actions import BEGIN_MARKER, END_MARKER
 
-LEGACY_HOOK_MARKERS: tuple[str, ...] = (
-    ".aiase-harness",
-    "A02_aiase-harness",
-    "~/.claude/hooks/realdata_guard.py",
-    "~/.gemini/config/hooks/",
+HARNESS_GUARD_FILENAMES: tuple[str, ...] = (
+    "realdata_guard.py",
+    "readonly_guard.py",
+    "claude_hook_agy_gate.py",
 )
 
 
-def _is_managed_or_legacy_hook_entry(entry: Any) -> bool:
+def _normalize_for_match(text: str, home: Path | None = None) -> str:
+    """Normalize backslashes, expand ~ and $HOME to home's posix path, and fold case on Windows."""
+    s = text.replace("\\", "/")
+    if home is not None:
+        home_posix = home.as_posix().rstrip("/")
+        s = re.sub(r'(^|[\s"\'(])~(?=/|$)', lambda m: f"{m.group(1)}{home_posix}", s)
+        s = s.replace("${HOME}", home_posix).replace("$HOME", home_posix)
+    if os.name == "nt":
+        s = s.lower()
+    return s
+
+
+def _is_managed_or_legacy_command(cmd: str, home: Path | None = None) -> bool:
+    """Return True if a hook command belongs to current or legacy aiase-harness."""
+    norm_cmd = _normalize_for_match(cmd, home)
+    a02_marker = "a02_aiase-harness" if os.name == "nt" else "A02_aiase-harness"
+
+    if ".aiase-harness" in norm_cmd or a02_marker in norm_cmd:
+        return True
+
+    if home is not None:
+        norm_home = _normalize_for_match(home.as_posix().rstrip("/"), home)
+        legacy_prefixes = (
+            f"{norm_home}/.claude/hooks/",
+            f"{norm_home}/.gemini/config/hooks/",
+        )
+    else:
+        legacy_prefixes = (
+            "~/.claude/hooks/",
+            "~/.gemini/config/hooks/",
+        )
+
+    if any(prefix in norm_cmd for prefix in legacy_prefixes):
+        return any(
+            re.search(rf"/{re.escape(guard)}(?:$|[\s\"'])", norm_cmd)
+            for guard in HARNESS_GUARD_FILENAMES
+        )
+    return False
+
+
+def _is_managed_or_legacy_hook_entry(entry: Any, home: Path | None = None) -> bool:
     """Return True if a PreToolUse hook entry belongs to aiase-harness (current or legacy)."""
     if not isinstance(entry, dict):
         return False
@@ -26,7 +68,7 @@ def _is_managed_or_legacy_hook_entry(entry: Any) -> bool:
         if not isinstance(hook, dict):
             continue
         cmd = hook.get("command")
-        if isinstance(cmd, str) and any(marker in cmd for marker in LEGACY_HOOK_MARKERS):
+        if isinstance(cmd, str) and _is_managed_or_legacy_command(cmd, home):
             return True
     return False
 
@@ -36,14 +78,18 @@ def _merge_string_list(
     incoming: list[Any],
     *,
     drop_legacy_a02: bool = False,
+    home: Path | None = None,
 ) -> list[Any]:
     """Merge string lists, optionally dropping legacy A02 entries and deduplicating."""
+    a02_marker = "a02_aiase-harness" if os.name == "nt" else "A02_aiase-harness"
     result: list[Any] = []
     for item in existing:
-        if drop_legacy_a02 and isinstance(item, str) and "A02_aiase-harness" in item:
-            continue
-        if isinstance(item, str) and ".aiase-harness" in item and item not in incoming:
-            continue
+        if isinstance(item, str):
+            norm_item = _normalize_for_match(item, home)
+            if drop_legacy_a02 and a02_marker in norm_item:
+                continue
+            if ".aiase-harness" in norm_item and item not in incoming:
+                continue
         if item not in result:
             result.append(item)
     for item in incoming:
@@ -55,6 +101,8 @@ def _merge_string_list(
 def merge_claude_settings(
     existing: dict[str, Any],
     fragment: dict[str, Any],
+    *,
+    home: Path | None = None,
 ) -> tuple[dict[str, Any], list[str]]:
     """Merge Claude settings.fragment.json into existing settings.json."""
     merged: dict[str, Any] = copy.deepcopy(existing)
@@ -73,14 +121,16 @@ def merge_claude_settings(
             if not isinstance(cur_allow, list):
                 cur_allow = []
             dst_perms["allow"] = _merge_string_list(
-                cur_allow, frag_perms["allow"], drop_legacy_a02=True
+                cur_allow, frag_perms["allow"], drop_legacy_a02=True, home=home
             )
 
         if isinstance(frag_perms.get("deny"), list):
             cur_deny = dst_perms.get("deny", [])
             if not isinstance(cur_deny, list):
                 cur_deny = []
-            dst_perms["deny"] = _merge_string_list(cur_deny, frag_perms["deny"])
+            dst_perms["deny"] = _merge_string_list(
+                cur_deny, frag_perms["deny"], home=home
+            )
 
     # Hooks
     frag_hooks = fragment.get("hooks")
@@ -96,7 +146,9 @@ def merge_claude_settings(
             cur_entries = dst_hooks.get(event_name, [])
             if not isinstance(cur_entries, list):
                 cur_entries = []
-            kept = [e for e in cur_entries if not _is_managed_or_legacy_hook_entry(e)]
+            kept = [
+                e for e in cur_entries if not _is_managed_or_legacy_hook_entry(e, home)
+            ]
             for entry in frag_entries:
                 copied = copy.deepcopy(entry)
                 if copied not in kept:

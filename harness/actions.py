@@ -52,6 +52,7 @@ class MergeJson:
     fragment: dict[str, Any]
     owner_key: str
     mode: Literal["claude_settings", "replace_groups"] = "claude_settings"
+    home: Path | None = None
     kind: Literal["MergeJson"] = "MergeJson"
 
 

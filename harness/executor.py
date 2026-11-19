@@ -122,7 +122,9 @@ def _compute_action_result(
                 existing_data = parsed
 
         if action.mode == "claude_settings":
-            merged, warnings = merge_claude_settings(existing_data, action.fragment)
+            merged, warnings = merge_claude_settings(
+                existing_data, action.fragment, home=action.home
+            )
         else:
             merged, warnings = merge_replace_groups(existing_data, action.fragment)
 

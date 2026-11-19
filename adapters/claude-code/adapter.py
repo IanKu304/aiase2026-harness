@@ -86,6 +86,7 @@ def plan(ctx: Context) -> list[Action]:
             fragment=fragment,
             owner_key="claude-settings",
             mode="claude_settings",
+            home=ctx.home,
         )
     )
 
