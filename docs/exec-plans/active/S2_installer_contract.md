@@ -129,3 +129,15 @@ C02 乾淨安裝（含 hook 路徑存在、`{{RUNTIME_HOME}}` 已替換）、C03
 - The installer substitutes `{{RUNTIME_HOME}}` with the runtime home posix path in: ManagedBlock text (CLAUDE.global.md, AGENTS.md) and every UTF-8 text file (`.md`) in skill trees produced by `sync_skills.build_expected_files` (including overlays). Binary or non-UTF-8 files are copied byte-for-byte.
 - Substitution happens before change detection and hashing, so reinstall is still 0 changes.
 - Acceptance: S2-C17 (`tests/test_installer.py::test_c17_*`) plus all existing tests.
+
+### F.14 Antigravity plugin with skills (S2d, 2026-11-20)
+- The antigravity adapter installs one CopyTree at `~/.gemini/config/plugins/aiase-harness/` (expected_files, deterministic):
+  - `plugin.json`: `{"name": "aiase-harness", "description": "AIASE dual-agent harness skills (installed by aiase-harness)"}` + newline, indent 2.
+  - `skills/<name>/**` for core skills except Claude-only ones (`agy-delegate`, `grill-me`), using repo source names (no SKILL_MAP renames, no Claude overlays).
+  - With `--packs clinical`: also `skills/<name>/**` from `packs/clinical/skills/` and `rules/EHR_PROCESSING.md` from `packs/clinical/rules/`.
+  - `.md` files get `{{RUNTIME_HOME}}` substitution (F.13); `__pycache__` excluded.
+- Rules for agy remain in `~/.gemini/GEMINI.md` (managed block); the plugin carries no AGENTS.md.
+- The clinical warning becomes `[WARN] pack 'clinical': only skills and rules are installed; data_gateway not implemented`.
+- Other directories under `plugins/` are never touched; uninstall removes the plugin dir and any parent it created.
+- Cutover: A02 declares the same plugin name; retire A02 right after installing.
+- Acceptance: S2-C18 (`tests/test_installer.py::test_c18_*`) plus all existing tests.

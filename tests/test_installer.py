@@ -561,7 +561,7 @@ def test_c13_clinical_pack_warns(tmp_path: Path) -> None:
     proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--packs", "clinical", "--yes"])
     assert proc.returncode == 0, proc.stdout + proc.stderr
     combined = proc.stdout + proc.stderr
-    assert "[WARN] pack 'clinical' not implemented yet" in combined
+    assert CLINICAL_PACK_WARN in combined
 
 
 def test_c14_claude_md_unmanaged_text_preserved(tmp_path: Path) -> None:
@@ -695,3 +695,106 @@ def test_c17_repo_sources_use_placeholder_not_a02() -> None:
             if "A02_aiase-harness" in path.read_text(encoding="utf-8"):
                 offenders.append(path.relative_to(REPO).as_posix())
     assert offenders == []
+
+
+# ---- S2d (F.14): Antigravity plugin with skills ----
+
+CLINICAL_PACK_WARN = "[WARN] pack 'clinical': only skills and rules are installed; data_gateway not implemented"
+AGY_CORE_SKILLS = {
+    "agentopt-token-router",
+    "aiase-2026-orchestrator",
+    "caveman-mode",
+    "drawio-architecture",
+    "harness-consistency-guardian",
+    "sprint-contract-auditor",
+}
+AGY_CLINICAL_SKILLS = {"timeseries-clinical-stats", "timeseries-xai-guidance"}
+
+
+def _agy_plugin(home: Path) -> Path:
+    return home / ".gemini" / "config" / "plugins" / "aiase-harness"
+
+
+def _assert_skill_copies(plugin: Path, names: set[str], src_root: Path, runtime_posix: str) -> None:
+    for name in names:
+        src_dir = src_root / name
+        for src_file in src_dir.rglob("*"):
+            if not src_file.is_file() or "__pycache__" in src_file.parts:
+                continue
+            rel = src_file.relative_to(src_dir)
+            dst_file = plugin / "skills" / name / rel
+            assert dst_file.is_file(), dst_file
+            if src_file.suffix == ".md":
+                expected = str(_substitute_runtime_home(src_file.read_text(encoding="utf-8"), runtime_posix))
+                assert _norm(dst_file.read_text(encoding="utf-8")) == _norm(expected), dst_file
+
+
+def test_c18_agy_plugin_installed_with_core_skills(tmp_path: Path) -> None:
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    before = _tree_hash(home)
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    runtime_posix = (home / ".aiase-harness").resolve().as_posix()
+
+    plugin = _agy_plugin(home)
+    manifest = json.loads((plugin / "plugin.json").read_text(encoding="utf-8"))
+    assert manifest["name"] == "aiase-harness"
+    installed = {d.name for d in (plugin / "skills").iterdir() if d.is_dir()}
+    assert installed == AGY_CORE_SKILLS
+    _assert_skill_copies(plugin, AGY_CORE_SKILLS, REPO / "core" / "skills", runtime_posix)
+    assert not (plugin / "rules").exists()
+    for f in plugin.rglob("*"):
+        if f.is_file():
+            text = f.read_bytes()
+            assert b"{{RUNTIME_HOME}}" not in text and b"A02_aiase-harness" not in text, f
+
+    again = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert again.stdout.strip().splitlines()[-1] == "[SUMMARY] 0 changes"
+
+    un = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes", "--uninstall"])
+    assert un.returncode == 0, un.stdout + un.stderr
+    assert not plugin.exists()
+    assert _tree_hash(home) == before
+
+
+def test_c18_agy_plugin_clinical_pack(tmp_path: Path) -> None:
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--packs", "clinical", "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert CLINICAL_PACK_WARN in proc.stdout + proc.stderr
+    runtime_posix = (home / ".aiase-harness").resolve().as_posix()
+
+    plugin = _agy_plugin(home)
+    installed = {d.name for d in (plugin / "skills").iterdir() if d.is_dir()}
+    assert installed == AGY_CORE_SKILLS | AGY_CLINICAL_SKILLS
+    _assert_skill_copies(plugin, AGY_CLINICAL_SKILLS, REPO / "packs" / "clinical" / "skills", runtime_posix)
+    rule = plugin / "rules" / "EHR_PROCESSING.md"
+    assert _norm(rule.read_text(encoding="utf-8")) == _norm(
+        (REPO / "packs" / "clinical" / "rules" / "EHR_PROCESSING.md").read_text(encoding="utf-8")
+    )
+    # Claude side unchanged by the pack in S2d.
+    claude_skills = {d.name for d in (home / ".claude" / "skills").iterdir() if d.is_dir()}
+    assert not (claude_skills & AGY_CLINICAL_SKILLS)
+
+
+def test_c18_agy_plugin_skipped_when_agent_not_selected(tmp_path: Path) -> None:
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--agents", "claude", "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert not _agy_plugin(home).exists()
+
+
+def test_c18_other_plugins_untouched(tmp_path: Path) -> None:
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    other = home / ".gemini" / "config" / "plugins" / "A09_user_plugin"
+    other.mkdir(parents=True)
+    (other / "plugin.json").write_bytes(b'{"name": "mine"}\n')
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--packs", "clinical", "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    un = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes", "--uninstall"])
+    assert un.returncode == 0, un.stdout + un.stderr
+    assert (other / "plugin.json").read_bytes() == b'{"name": "mine"}\n'
