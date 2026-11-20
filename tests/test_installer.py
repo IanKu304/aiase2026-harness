@@ -180,7 +180,7 @@ def test_c02_clean_install(tmp_path: Path) -> None:
     # Claude CLAUDE.md managed block
     claude_md = (home / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
     assert BEGIN_MARKER in claude_md and END_MARKER in claude_md
-    expected_claude_rules = _norm((REPO / "core" / "rules" / "CLAUDE.global.md").read_text(encoding="utf-8")).strip()
+    expected_claude_rules = _norm(str(_substitute_runtime_home((REPO / "core" / "rules" / "CLAUDE.global.md").read_text(encoding="utf-8"), runtime_posix))).strip()
     assert expected_claude_rules in _norm(claude_md)
 
     # Claude settings.json
@@ -191,7 +191,7 @@ def test_c02_clean_install(tmp_path: Path) -> None:
     # agy GEMINI.md and hooks.json
     gemini_md = (home / ".gemini" / "GEMINI.md").read_text(encoding="utf-8")
     assert BEGIN_MARKER in gemini_md and END_MARKER in gemini_md
-    expected_agents = _norm((REPO / "core" / "rules" / "AGENTS.md").read_text(encoding="utf-8")).strip()
+    expected_agents = _norm(str(_substitute_runtime_home((REPO / "core" / "rules" / "AGENTS.md").read_text(encoding="utf-8"), runtime_posix))).strip()
     assert expected_agents in _norm(gemini_md)
 
     hooks_raw = (home / ".gemini" / "config" / "hooks.json").read_text(encoding="utf-8")
@@ -616,7 +616,9 @@ def test_c14_claude_md_identical_legacy_rules_not_duplicated(tmp_path: Path, new
     home = _copy_fixture_home(tmp_path)
     local_dir = _copy_fixture_local(tmp_path)
     claude_md_path = home / ".claude" / "CLAUDE.md"
-    rules = (REPO / "core" / "rules" / "CLAUDE.global.md").read_bytes().replace(b"\r\n", b"\n")
+    runtime_posix = (home / ".aiase-harness").resolve().as_posix()
+    rules_text = (REPO / "core" / "rules" / "CLAUDE.global.md").read_text(encoding="utf-8")
+    rules = str(_substitute_runtime_home(rules_text, runtime_posix)).replace("\r\n", "\n").encode("utf-8")
     original_bytes = rules.replace(b"\n", newline)
     claude_md_path.write_bytes(original_bytes)
 
@@ -656,3 +658,40 @@ def test_c15_existing_skill_backed_up_and_restored(tmp_path: Path) -> None:
 
     assert (existing_skill_dir / "SKILL.md").read_bytes() == custom_skill_bytes
     assert (existing_skill_dir / "notes.txt").read_bytes() == custom_extra_bytes
+
+
+# ---- S2c (F.13): runtime-home placeholder in copied skill / rule text ----
+
+def test_c17_no_legacy_or_placeholder_paths_in_installed_text(tmp_path: Path) -> None:
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    runtime_posix = (home / ".aiase-harness").resolve().as_posix()
+
+    targets = [home / ".claude" / "CLAUDE.md", home / ".gemini" / "GEMINI.md"]
+    targets += sorted((home / ".claude" / "skills").rglob("*.md"))
+    for path in targets:
+        text = path.read_text(encoding="utf-8")
+        assert "{{RUNTIME_HOME}}" not in text, path
+        assert "A02_aiase-harness" not in text, path
+
+    agy_md = (home / ".claude" / "skills" / "agy-delegate" / "SKILL.md").read_text(encoding="utf-8")
+    assert f'python "{runtime_posix}/scripts/agy_guard.py" -- agy -p' in agy_md
+    guardian_md = (home / ".claude" / "skills" / "harness-consistency-guardian" / "SKILL.md").read_text(encoding="utf-8")
+    assert f'python "{runtime_posix}/scripts/harness_check.py" .' in guardian_md
+    claude_md = (home / ".claude" / "CLAUDE.md").read_text(encoding="utf-8")
+    assert f'python "{runtime_posix}/scripts/harness_check.py" .' in claude_md
+
+    again = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert again.stdout.strip().splitlines()[-1] == "[SUMMARY] 0 changes"
+
+
+def test_c17_repo_sources_use_placeholder_not_a02() -> None:
+    offenders: list[str] = []
+    for base in (REPO / "core" / "rules", REPO / "core" / "skills", REPO / "adapters"):
+        for path in base.rglob("*.md"):
+            if "A02_aiase-harness" in path.read_text(encoding="utf-8"):
+                offenders.append(path.relative_to(REPO).as_posix())
+    assert offenders == []

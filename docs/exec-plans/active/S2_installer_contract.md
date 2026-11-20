@@ -123,3 +123,9 @@ C02 乾淨安裝（含 hook 路徑存在、`{{RUNTIME_HOME}}` 已替換）、C03
 11. **寫入安全**（reviewer 第 1 輪）：所有寫檔採「同目錄暫存檔 → `os.replace`」；undo 紀錄在寫入**之前**登記；`KeyboardInterrupt` 也要觸發回滾後以 exit 130 結束。所有目的地與備份路徑（含 uninstall 讀 manifest 時）resolve 後必須在 `--home` 之內且不等於 `--home` 本身；CopyTree 不跟隨、不建立 symlink。
 12. **遷移以單一 hook 為單位**：只移除 matcher 條目中屬於舊版/受管的 hook；條目內其他 hook 保留，條目因此變空才刪除條目。`$HOME` / `~` 只在路徑段開頭展開。
 8. **env 衝突**：目的地 `env` 已有同名但不同值的 key → 保留原值，印 `[WARN] env <KEY> kept existing value`。
+
+### F.13 Runtime-home placeholder in copied text (S2c, 2026-11-20)
+- Source text that references harness scripts uses `{{RUNTIME_HOME}}` (e.g. `python "{{RUNTIME_HOME}}/scripts/agy_guard.py" ...`), never the A02 path or a hardcoded user home.
+- The installer substitutes `{{RUNTIME_HOME}}` with the runtime home posix path in: ManagedBlock text (CLAUDE.global.md, AGENTS.md) and every UTF-8 text file (`.md`) in skill trees produced by `sync_skills.build_expected_files` (including overlays). Binary or non-UTF-8 files are copied byte-for-byte.
+- Substitution happens before change detection and hashing, so reinstall is still 0 changes.
+- Acceptance: S2-C17 (`tests/test_installer.py::test_c17_*`) plus all existing tests.
