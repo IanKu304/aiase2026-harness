@@ -52,3 +52,10 @@ Next session should:
 Next session should:
 - Retire A02 plugin dir + legacy ~/.claude/hooks guards (user approval required; move to a backup folder, not delete).
 - Then S3/S4; harness_check hash design flaw; realdata_guard widget_code false positive.
+
+## 2026-11-20 Legacy retirement (partial)
+- Moved ~/.claude/hooks/realdata_guard.py -> ~/aiase-legacy-backup/2026-11-20/claude-hooks/ (dir removed). Claude tools + agy_gate verified working afterwards.
+- A02 NOT retired: it is an agy plugin providing 8 skills to agy; antigravity adapter installs no skills yet. Also idle: ~/.gemini/config/hooks/*.py (hooks.json no longer points there).
+
+Next session should:
+- S2d: antigravity adapter installs core skills for agy (as a plugin under ~/.gemini/config/plugins/, name TBD, with {{RUNTIME_HOME}} substitution); then retire A02 + ~/.gemini/config/hooks guards to the backup folder.
