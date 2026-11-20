@@ -77,3 +77,24 @@ def substitute_runtime_home(obj: Any, runtime_home_posix: str) -> Any:
     if isinstance(obj, dict):
         return {k: substitute_runtime_home(v, runtime_home_posix) for k, v in obj.items()}
     return obj
+
+
+def substitute_runtime_home_in_files(
+    expected_files: dict[str, bytes],
+    runtime_home_posix: str,
+) -> dict[str, bytes]:
+    """Replace {{RUNTIME_HOME}} in UTF-8 .md files; keep non-UTF-8 or other files byte-for-byte."""
+    result: dict[str, bytes] = {}
+    for rel_path, content in expected_files.items():
+        if rel_path.endswith(".md"):
+            try:
+                text = content.decode("utf-8")
+            except UnicodeDecodeError:
+                result[rel_path] = content
+            else:
+                result[rel_path] = text.replace(
+                    "{{RUNTIME_HOME}}", runtime_home_posix
+                ).encode("utf-8")
+        else:
+            result[rel_path] = content
+    return result

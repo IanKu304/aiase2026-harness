@@ -26,7 +26,7 @@
 ## 4. 機械化背壓
 - 驗證優先序：編譯/型別檢查 > pytest > linter/`harness_check.py` > LLM 判斷。
 - 失敗最多重試 2 次（附精簡錯誤訊息），之後停下問使用者。
-- harness 檢查：`python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/harness_check.py" .`
+- harness 檢查：`python "{{RUNTIME_HOME}}/scripts/harness_check.py" .`
 
 ## 5. 安全門
 - 破壞性動作（覆蓋核心檔、無備份 DB migration、force push、高額 token 任務）先問使用者。

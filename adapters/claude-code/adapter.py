@@ -16,6 +16,7 @@ from harness.actions import (
     ManagedBlock,
     MergeJson,
     substitute_runtime_home,
+    substitute_runtime_home_in_files,
 )
 
 NAME = "claude"
@@ -43,9 +44,12 @@ def detect(ctx: Context) -> bool:
 def plan(ctx: Context) -> list[Action]:
     """Build installation actions for Claude Code."""
     actions: list[Action] = []
+    runtime_home_posix = ctx.runtime_home.as_posix()
 
-    claude_rules = (ctx.repo_root / "core" / "rules" / "CLAUDE.global.md").read_text(
-        encoding="utf-8"
+    claude_rules = (
+        (ctx.repo_root / "core" / "rules" / "CLAUDE.global.md")
+        .read_text(encoding="utf-8")
+        .replace("{{RUNTIME_HOME}}", runtime_home_posix)
     )
     actions.append(
         ManagedBlock(
@@ -64,8 +68,9 @@ def plan(ctx: Context) -> list[Action]:
             if not skill_dir.is_dir() or skill_dir.name.startswith((".", "_")):
                 continue
             target_name = skill_map.get(skill_dir.name, skill_dir.name)
-            expected_files: dict[str, bytes] = sync_skills.build_expected_files(
-                skill_dir, target_name, overlays_dir
+            expected_files = substitute_runtime_home_in_files(
+                sync_skills.build_expected_files(skill_dir, target_name, overlays_dir),
+                runtime_home_posix,
             )
             actions.append(
                 CopyTree(
@@ -77,7 +82,7 @@ def plan(ctx: Context) -> list[Action]:
 
     fragment_path = ctx.repo_root / "adapters" / "claude-code" / "settings.fragment.json"
     raw_fragment: dict[str, Any] = json.loads(fragment_path.read_text(encoding="utf-8"))
-    fragment = substitute_runtime_home(raw_fragment, ctx.runtime_home.as_posix())
+    fragment = substitute_runtime_home(raw_fragment, runtime_home_posix)
     assert isinstance(fragment, dict)
 
     actions.append(

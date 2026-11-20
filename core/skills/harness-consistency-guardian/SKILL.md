@@ -20,7 +20,7 @@ Run this check at:
 
 ### Command Execution
 ```bash
-python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/harness_check.py" .
+python "{{RUNTIME_HOME}}/scripts/harness_check.py" .
 ```
 
 ### Invariants Guarded (v2, spec: `docs/exec-plans/harness_check_v2_contract.md`):
@@ -34,14 +34,14 @@ python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/harness_c
 
 ### Freezing criteria (Gate 1)
 ```bash
-python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/harness_check.py" . --hash <task_id>
+python "{{RUNTIME_HOME}}/scripts/harness_check.py" . --hash <task_id>
 ```
 Paste the printed hash into the task's `criteria_hash` and set `frozen: true`. Any later edit to that task's criteria or to `tests/` fails C4.
 
 ### Protected paths during delegation
 Wrap every write-capable Generator call with `scripts/agy_guard.py` (snapshots `tests/` and `docs/product-specs/`, restores them and exits 3 on any change):
 ```bash
-python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/agy_guard.py" -- agy -p "..." --mode accept-edits
+python "{{RUNTIME_HOME}}/scripts/agy_guard.py" -- agy -p "..." --mode accept-edits
 ```
 
 ### Interpreting Failures:

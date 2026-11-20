@@ -24,9 +24,12 @@ def detect(ctx: Context) -> bool:
 def plan(ctx: Context) -> list[Action]:
     """Build installation actions for Antigravity (agy)."""
     actions: list[Action] = []
+    runtime_home_posix = ctx.runtime_home.as_posix()
 
-    agents_rules = (ctx.repo_root / "core" / "rules" / "AGENTS.md").read_text(
-        encoding="utf-8"
+    agents_rules = (
+        (ctx.repo_root / "core" / "rules" / "AGENTS.md")
+        .read_text(encoding="utf-8")
+        .replace("{{RUNTIME_HOME}}", runtime_home_posix)
     )
     actions.append(
         ManagedBlock(
@@ -37,7 +40,7 @@ def plan(ctx: Context) -> list[Action]:
 
     tpl_path = ctx.repo_root / "adapters" / "antigravity" / "hooks.template.json"
     raw_tpl: dict[str, Any] = json.loads(tpl_path.read_text(encoding="utf-8"))
-    fragment = substitute_runtime_home(raw_tpl, ctx.runtime_home.as_posix())
+    fragment = substitute_runtime_home(raw_tpl, runtime_home_posix)
     assert isinstance(fragment, dict)
 
     actions.append(

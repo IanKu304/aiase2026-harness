@@ -20,7 +20,7 @@ description: 把寫 code、執行指令、大量讀檔、重複性編輯委派�
    `完成後只回傳：(1) 一段結論 (2) 改動檔案清單 (3) 驗證指令輸出最後 10 行 (4) 未解決問題。不要貼除錯過程。不要修改 tests/ 與 docs/product-specs/。`
 4. **呼叫**（從專案根目錄，Bash tool）。寫入型呼叫**一律包 `agy_guard.py`**。這是硬性要求：PreToolUse hook 會擋下沒包的 `agy -p`，只有 `--mode plan` 的唯讀 reviewer 例外。
    ```bash
-   python "C:/Users/user/.gemini/config/plugins/A02_aiase-harness/scripts/agy_guard.py" -- agy -p "<prompt>" --add-dir "<專案絕對路徑>" --model gemini-4-hydrogen-medium --mode accept-edits --print-timeout 1200s
+   python "{{RUNTIME_HOME}}/scripts/agy_guard.py" -- agy -p "<prompt>" --add-dir "<專案絕對路徑>" --model gemini-4-hydrogen-medium --mode accept-edits --print-timeout 1200s
    ```
    - guard 執行前會快照 `tests/` 與 `docs/product-specs/`，執行後若有變動就還原、印 `[GUARD-FAIL] ... (restored)`、exit 3。看到 exit 3 = generator 越界：把它當驗收失敗回饋給 generator。`--protect <相對路徑>` 可加保護目錄。
    - hermes 備援同樣包 guard：`python ".../agy_guard.py" -- hermes chat ...`（hook 只擋 agy，hermes 要靠自律）。
