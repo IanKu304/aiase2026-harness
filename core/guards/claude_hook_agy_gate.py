@@ -362,7 +362,7 @@ def main(argv: list[str] | None = None) -> int:
             "[HOOK-BLOCK] Direct headless agy invocation blocked without agy_guard.py.\n"
             "To safely delegate work without risking protected paths (tests/, specs),\n"
             "wrap your agy call with agy_guard.py:\n\n"
-            f'  python "{(Path(__file__).resolve().parent / "agy_guard.py").as_posix()}" -- agy -p <prompt> ...\n'
+            f'  python "{(Path(__file__).resolve().parent.parent / "scripts" / "agy_guard.py").as_posix()}" -- agy -p <prompt> ...\n'
             "(Read-only reviewers with --mode plan are allowed unwrapped.)\n",
             file=sys.stderr,
         )
