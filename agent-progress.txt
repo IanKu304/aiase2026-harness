@@ -33,3 +33,14 @@ Next session should:
 - 以真實設定副本（temp HOME）實測抓到測試未涵蓋的 bug：舊 guard 以絕對路徑記錄 → 未遷移 → 重複且帶 onFailure:block。已補測試＋修正（合約 F.10）。
 - reviewer 抓到：非原子寫入、Ctrl+C 不回滾、路徑邊界、整條 matcher entry 被刪。已修（F.11、F.12）；KeyboardInterrupt 與 symlink 部分僅靠 reviewer 確認，無黑箱測試。
 - Planner 自身失誤：shared-entry 測試的 matcher 與 fixture 衝突，agy 指出後已修正。
+
+## 2026-11-20 Local cutover (install on real home)
+- Real-home dry-run found ~/.claude/CLAUDE.md == core/rules/CLAUDE.global.md without markers -> would duplicate rules. Fixed apply_managed_block to adopt identical unmarked text (0d6453a, +2 tests).
+- Installed: `python install.py --home C:/Users/user --yes --local-dir local` -> 12 changes; re-run 0 changes.
+- Verified: Claude bare `agy -p` blocked by ~/.aiase-harness/guards/claude_hook_agy_gate.py; agy `Get-Content` denied by readonly-guard from new location (last_payload.json written under ~/.aiase-harness/guards/).
+- Fixed agy_gate hint path guards/ -> scripts/agy_guard.py (5c7f9ff).
+- A02 and ~/.claude/hooks NOT retired yet.
+
+Next session should:
+- BLOCKER for A02 retirement: skills/rules text still hardcodes A02 paths (core/skills/agy-delegate, core/skills/harness-consistency-guardian, core/rules/CLAUDE.global.md). Plan: installer substitutes {{RUNTIME_HOME}} in copied skill/rule text; replace A02 paths with {{RUNTIME_HOME}}/scripts/...; add test; reinstall.
+- Then retire A02 + ~/.claude/hooks (ask user first).
