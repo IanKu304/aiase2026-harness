@@ -228,7 +228,9 @@ def main(argv: list[str] | None = None) -> int:
     warnings: list[str] = []
     for pack in packs:
         if pack == "clinical":
-            warnings.append("[WARN] pack 'clinical' not implemented yet")
+            warnings.append(
+                "[WARN] pack 'clinical': only skills and rules are installed; data_gateway not implemented"
+            )
 
     adapters = load_adapters(repo_root)
     selected_agents: list[str] = []

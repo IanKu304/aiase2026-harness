@@ -16,7 +16,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "dca9db4439ca396d0a9128fd7e9174a8952048e6df8c0c5530065a9de35497cb"
+      criteria_hash: "e29511774d71f848ce6b1576ecd6f4a4ac872ac8736b498cb2ee2d3e9edac4ee"
       hard_checks:
         - {id: S1-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed, passed >= 86"}}
         - {id: S1-C02, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0"}}
@@ -45,7 +45,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "8563d0f50450637749950c065a995b3585af015eabe604eb1e2ab2c952bcd9b7"
+      criteria_hash: "776c082deb747b5fd21bba3aed3a51dc4831444f0badacd174600013e7028dd3"
       hard_checks:
         - {id: S2-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed"}}
         - {id: S2-C03, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "idempotent"}}
