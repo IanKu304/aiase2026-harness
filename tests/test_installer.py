@@ -611,6 +611,28 @@ def test_c14_claude_md_no_trailing_newline_preserved(tmp_path: Path) -> None:
     assert claude_md_path.read_bytes() == original_bytes
 
 
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_c14_claude_md_identical_legacy_rules_not_duplicated(tmp_path: Path, newline: bytes) -> None:
+    home = _copy_fixture_home(tmp_path)
+    local_dir = _copy_fixture_local(tmp_path)
+    claude_md_path = home / ".claude" / "CLAUDE.md"
+    rules = (REPO / "core" / "rules" / "CLAUDE.global.md").read_bytes().replace(b"\r\n", b"\n")
+    original_bytes = rules.replace(b"\n", newline)
+    claude_md_path.write_bytes(original_bytes)
+
+    install_proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes"])
+    assert install_proc.returncode == 0, install_proc.stdout + install_proc.stderr
+    installed = claude_md_path.read_bytes()
+    assert installed.count(BEGIN_MARKER.encode("utf-8")) == 1
+    first_line = rules.strip().split(b"\n", 1)[0]
+    assert installed.count(first_line) == 1
+    assert installed.startswith(BEGIN_MARKER.encode("utf-8"))
+
+    uninstall_proc = _run_installer(["--home", str(home), "--local-dir", str(local_dir), "--yes", "--uninstall"])
+    assert uninstall_proc.returncode == 0, uninstall_proc.stdout + uninstall_proc.stderr
+    assert claude_md_path.read_bytes() == original_bytes
+
+
 def test_c15_existing_skill_backed_up_and_restored(tmp_path: Path) -> None:
     home = _copy_fixture_home(tmp_path)
     local_dir = _copy_fixture_local(tmp_path)

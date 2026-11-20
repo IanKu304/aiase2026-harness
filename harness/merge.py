@@ -219,6 +219,13 @@ def apply_managed_block(existing_bytes: bytes | None, block_text: str) -> bytes:
             end_pos += 1
         return existing_bytes[:begin_idx] + block_bytes + existing_bytes[end_pos:]
 
+    # Legacy: the file already holds exactly these rules without markers
+    # (a pre-harness hand copy). Adopt it instead of appending a duplicate.
+    # Uninstall still restores the original bytes from backup.
+    legacy_text = existing_bytes.decode("utf-8", errors="replace").lstrip("﻿")
+    if legacy_text.replace("\r\n", "\n").replace("\r", "\n").strip() == norm_text:
+        return block_bytes
+
     if existing_bytes.endswith(b"\n"):
         return existing_bytes + block_bytes
     return existing_bytes + b"\n" + block_bytes
