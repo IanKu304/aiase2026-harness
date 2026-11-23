@@ -21,7 +21,10 @@ KNOWN_PACKS: frozenset[str] = frozenset({"clinical"})
 
 AGENT_CAPABILITY_SUMMARY: dict[str, str] = {
     "claude": "rules + skills + PreToolUse hooks/deny",
-    "agy": "rules + PreToolUse hooks.json",
+    "agy": "rules + skills + PreToolUse hooks.json",
+    "codex": "rules + skills (rules-only guard)",
+    "cursor": "rules (rules-only guard)",
+    "hermes": "SOUL.md + skills (rules-only guard)",
 }
 
 
@@ -151,7 +154,7 @@ def _build_parser() -> argparse.ArgumentParser:
         "--agents",
         type=str,
         default="auto",
-        help="Comma-separated agents to install (claude,agy) or 'auto'.",
+        help="Comma-separated agents to install (claude,agy,codex,cursor,hermes) or 'auto'.",
     )
     parser.add_argument(
         "--packs",
@@ -253,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
         actions.extend(adapters[name].plan(ctx))
 
     if args.dry_run:
-        planned_changes, merge_warnings = plan_changes(actions)
+        planned_changes, merge_warnings = plan_changes(actions, ctx=ctx)
         warnings.extend(merge_warnings)
         for w in warnings:
             print(w)

@@ -1,6 +1,8 @@
 # Codex Adapter
 
-Placeholder for the OpenAI Codex CLI adapter (scheduled for Sprint S3).
+Adapter for the OpenAI Codex CLI (`codex`).
 
-- Will manage `~/.codex/AGENTS.md` (managed block) and any verified Codex skill/hook locations.
-- `adapter.py`: To be implemented after verifying official Codex configuration paths in Sprint S3.
+- **Detection**: `<home>/.codex/` directory exists.
+- **Rules**: Manages a `<!-- aiase-harness:begin -->` ... `<!-- aiase-harness:end -->` block in `<home>/.codex/AGENTS.md` from `core/rules/AGENTS.md` with `{{RUNTIME_HOME}}` substituted.
+- **Skills**: Installs each portable skill into `<home>/.agents/skills/<name>/` (including `packs/clinical/skills/*` when `--packs clinical` is enabled). Other entries in `~/.agents/skills/` are left untouched.
+- **Guards**: Rules-only (no hooks).

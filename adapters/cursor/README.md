@@ -1,6 +1,8 @@
 # Cursor Adapter
 
-Placeholder for the Cursor adapter (scheduled for Sprint S3).
+Adapter for Cursor (`cursor`).
 
-- Will manage verified Cursor rules/hooks configuration paths, or operate in rules-only mode if no reliable hook API exists.
-- `adapter.py`: To be implemented after verifying official Cursor documentation in Sprint S3.
+- **Detection**: `<home>/.cursor/` directory exists.
+- **Rules**: Writes `<home>/.cursor/rules/aiase-harness.mdc` with `alwaysApply: true` frontmatter and `core/rules/AGENTS.md` (`{{RUNTIME_HOME}}` substituted).
+- **Clinical Pack**: When `--packs clinical` is enabled, also writes `<home>/.cursor/rules/aiase-clinical.mdc` (`alwaysApply: false`) from `packs/clinical/rules/EHR_PROCESSING.md`.
+- **Skills & Guards**: Rules-only (no skills or hooks installed).

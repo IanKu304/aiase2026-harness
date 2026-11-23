@@ -15,54 +15,39 @@ from harness.actions import (
     substitute_runtime_home,
     substitute_runtime_home_in_files,
 )
-from harness.executor import read_tree_files
+from harness.skills import (
+    SKILL_EXCLUDE_NAMES,
+    collect_portable_skills,
+    read_substituted_agents_rules,
+)
 
 NAME = "agy"
 
-_CLAUDE_ONLY_SKILLS: frozenset[str] = frozenset({"agy-delegate", "grill-me"})
-_EXCLUDE_NAMES: frozenset[str] = frozenset({"__pycache__", "last_payload.json"})
 _PLUGIN_MANIFEST: dict[str, str] = {
     "name": "aiase-harness",
     "description": "AIASE dual-agent harness skills (installed by aiase-harness)",
 }
 
 
-def _collect_skills_into(
-    target: dict[str, bytes],
-    skills_root: Path,
-    *,
-    exclude_skills: frozenset[str] = frozenset(),
-) -> None:
-    if not skills_root.is_dir():
-        return
-    for skill_dir in sorted(skills_root.iterdir(), key=lambda p: p.name):
-        if not skill_dir.is_dir() or skill_dir.name in exclude_skills:
-            continue
-        for rel_posix, data in read_tree_files(skill_dir, _EXCLUDE_NAMES).items():
-            target[f"skills/{skill_dir.name}/{rel_posix}"] = data
-
-
 def _build_plugin_files(ctx: Context, runtime_home_posix: str) -> dict[str, bytes]:
-    raw_files: dict[str, bytes] = {
+    files: dict[str, bytes] = {
         "plugin.json": (
             json.dumps(_PLUGIN_MANIFEST, indent=2, ensure_ascii=False) + "\n"
         ).encode("utf-8")
     }
-    _collect_skills_into(
-        raw_files,
-        ctx.repo_root / "core" / "skills",
-        exclude_skills=_CLAUDE_ONLY_SKILLS,
-    )
-    if "clinical" in ctx.packs:
-        _collect_skills_into(
-            raw_files,
-            ctx.repo_root / "packs" / "clinical" / "skills",
-        )
-        ehr_rule = ctx.repo_root / "packs" / "clinical" / "rules" / "EHR_PROCESSING.md"
-        raw_files["rules/EHR_PROCESSING.md"] = ehr_rule.read_bytes()
+    for skill_name, skill_files in collect_portable_skills(ctx).items():
+        for rel_posix, data in skill_files.items():
+            files[f"skills/{skill_name}/{rel_posix}"] = data
 
-    substituted = substitute_runtime_home_in_files(raw_files, runtime_home_posix)
-    return {k: substituted[k] for k in sorted(substituted)}
+    if "clinical" in ctx.packs:
+        ehr_rule = ctx.repo_root / "packs" / "clinical" / "rules" / "EHR_PROCESSING.md"
+        substituted_rule = substitute_runtime_home_in_files(
+            {"rules/EHR_PROCESSING.md": ehr_rule.read_bytes()},
+            runtime_home_posix,
+        )
+        files.update(substituted_rule)
+
+    return {k: files[k] for k in sorted(files)}
 
 
 def detect(ctx: Context) -> bool:
@@ -75,15 +60,10 @@ def plan(ctx: Context) -> list[Action]:
     actions: list[Action] = []
     runtime_home_posix = ctx.runtime_home.as_posix()
 
-    agents_rules = (
-        (ctx.repo_root / "core" / "rules" / "AGENTS.md")
-        .read_text(encoding="utf-8")
-        .replace("{{RUNTIME_HOME}}", runtime_home_posix)
-    )
     actions.append(
         ManagedBlock(
             dst=ctx.home / ".gemini" / "GEMINI.md",
-            text=agents_rules,
+            text=read_substituted_agents_rules(ctx),
         )
     )
 
@@ -106,7 +86,7 @@ def plan(ctx: Context) -> list[Action]:
             src=ctx.repo_root / "core" / "skills",
             dst=ctx.home / ".gemini" / "config" / "plugins" / "aiase-harness",
             expected_files=_build_plugin_files(ctx, runtime_home_posix),
-            exclude_names=_EXCLUDE_NAMES,
+            exclude_names=SKILL_EXCLUDE_NAMES,
         )
     )
 

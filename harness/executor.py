@@ -10,7 +10,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from harness.actions import Action, Context, CopyFile, CopyTree, ManagedBlock, MergeJson
+from harness.actions import (
+    Action,
+    Context,
+    CopyFile,
+    CopyTree,
+    ManagedBlock,
+    MergeJson,
+    WriteFile,
+)
 from harness.manifest import (
     atomic_write_bytes,
     backup_target_once,
@@ -182,6 +190,12 @@ def _compute_action_result(
         changed = 0 if existing_bytes == desired_bytes else 1
         return changed, desired_bytes, [], sha256_bytes(desired_bytes)
 
+    if isinstance(action, WriteFile):
+        desired = action.content
+        existing = action.dst.read_bytes() if action.dst.is_file() else None
+        changed = 0 if existing == desired else 1
+        return changed, desired, [], sha256_bytes(desired)
+
     raise TypeError(f"Unsupported action type: {type(action)!r}")
 
 
@@ -242,7 +256,59 @@ def _restore_undo_entry(entry: _UndoEntry, home: Path) -> None:
         _cleanup_empty_parents(entry.created_backup, home)
 
 
-def plan_changes(actions: list[Action]) -> tuple[int, list[str]]:
+def _validate_manifest_item(
+    item: dict[str, Any],
+    home: Path,
+    backups_dir: Path,
+) -> tuple[str, Path, bool, Path | None]:
+    """Validate and resolve a manifest item's dst and optional backup_path."""
+    dst_rel = item.get("dst")
+    if not isinstance(dst_rel, str) or not dst_rel or Path(dst_rel).is_absolute():
+        raise ValueError(f"Invalid manifest dst path: {dst_rel!r}")
+    dst = home / dst_rel
+    _assert_under_home(dst, home)
+    existed_before = bool(item.get("existed_before", False))
+    backup_rel = item.get("backup_rel")
+    backup_path: Path | None = None
+    if existed_before and backup_rel is not None:
+        if not isinstance(backup_rel, str) or not backup_rel or Path(backup_rel).is_absolute():
+            raise ValueError(f"Invalid manifest backup_rel path: {backup_rel!r}")
+        backup_path = backups_dir / backup_rel
+        _assert_under_home(backup_path, home)
+        _assert_under_home(backup_path, backups_dir)
+    return dst_rel, dst, existed_before, backup_path
+
+
+def _restore_or_remove_target(
+    dst: Path,
+    existed_before: bool,
+    backup_path: Path | None,
+    home: Path,
+) -> int:
+    """Restore dst from backup_path if existed_before, otherwise remove dst. Return change count."""
+    if not existed_before or backup_path is None:
+        if dst.is_dir():
+            count = len(read_tree_files(dst))
+            shutil.rmtree(dst)
+            _cleanup_empty_parents(dst, home)
+            return count
+        if dst.is_file():
+            dst.unlink()
+            _cleanup_empty_parents(dst, home)
+            return 1
+        return 0
+    if backup_path.is_dir():
+        if dst.is_dir():
+            shutil.rmtree(dst)
+        shutil.copytree(backup_path, dst)
+        return len(read_tree_files(dst))
+    if backup_path.is_file():
+        _apply_bytes_write(dst, backup_path.read_bytes())
+        return 1
+    return 0
+
+
+def plan_changes(actions: list[Action], ctx: Context | None = None) -> tuple[int, list[str]]:
     """Compute total file changes and warnings for dry-run without touching disk."""
     total_changes = 0
     all_warnings: list[str] = []
@@ -250,6 +316,21 @@ def plan_changes(actions: list[Action]) -> tuple[int, list[str]]:
         changed, _, warnings, _ = _compute_action_result(action)
         total_changes += changed
         all_warnings.extend(warnings)
+    if ctx is not None:
+        manifest = load_manifest(ctx.runtime_home / "manifest.json")
+        if manifest is not None:
+            planned_dsts = {action.dst.relative_to(ctx.home).as_posix() for action in actions}
+            for item in manifest.get("items", []):
+                if not isinstance(item, dict):
+                    continue
+                dst_rel = item.get("dst")
+                if not isinstance(dst_rel, str) or dst_rel in planned_dsts:
+                    continue
+                dst = ctx.home / dst_rel
+                if dst.is_dir():
+                    total_changes += len(read_tree_files(dst))
+                elif dst.is_file():
+                    total_changes += 1
     return total_changes, all_warnings
 
 
@@ -345,6 +426,40 @@ def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]
                 }
             )
 
+        planned_dsts = {action.dst.relative_to(ctx.home).as_posix() for action in actions}
+        pruned_backups: list[Path] = []
+        if existing_manifest is not None:
+            raw_items = existing_manifest.get("items", [])
+            if isinstance(raw_items, list):
+                for item in reversed(raw_items):
+                    if not isinstance(item, dict):
+                        continue
+                    dst_rel = item.get("dst")
+                    if not isinstance(dst_rel, str) or dst_rel in planned_dsts:
+                        continue
+                    _, dst, existed_before, backup_path = _validate_manifest_item(
+                        item, ctx.home, backups_dir
+                    )
+                    dst_existed = dst.exists()
+                    is_dir = dst.is_dir()
+                    prev_bytes = dst.read_bytes() if (not is_dir and dst.is_file()) else None
+                    prev_tree = read_tree_files(dst) if is_dir else None
+                    undo_log.append(
+                        _UndoEntry(
+                            dst=dst,
+                            existed_before_run=dst_existed,
+                            is_dir=is_dir,
+                            prev_bytes=prev_bytes,
+                            prev_tree=prev_tree,
+                            created_backup=None,
+                        )
+                    )
+                    total_changes += _restore_or_remove_target(
+                        dst, existed_before, backup_path, ctx.home
+                    )
+                    if backup_path is not None and backup_path.exists():
+                        pruned_backups.append(backup_path)
+
         repo_commit = get_repo_commit(ctx.repo_root)
         write_manifest_if_changed(
             manifest_path,
@@ -352,6 +467,12 @@ def execute_actions(ctx: Context, actions: list[Action]) -> tuple[int, list[str]
             items=manifest_items,
             changes=total_changes,
         )
+        for bpath in pruned_backups:
+            if bpath.is_dir():
+                shutil.rmtree(bpath)
+            elif bpath.is_file():
+                bpath.unlink()
+            _cleanup_empty_parents(bpath, backups_dir)
         return total_changes, all_warnings
 
     except (Exception, KeyboardInterrupt) as exc:
@@ -399,42 +520,14 @@ def uninstall_from_manifest(ctx: Context) -> int:
     for item in reversed(items):
         if not isinstance(item, dict):
             continue
-        dst_rel = item.get("dst")
-        if not isinstance(dst_rel, str) or not dst_rel or Path(dst_rel).is_absolute():
-            raise ValueError(f"Invalid manifest dst path: {dst_rel!r}")
-        dst = ctx.home / dst_rel
-        _assert_under_home(dst, ctx.home)
-        existed_before = bool(item.get("existed_before", False))
-        backup_rel = item.get("backup_rel")
-        backup_path: Path | None = None
-        if existed_before and backup_rel is not None:
-            if not isinstance(backup_rel, str) or not backup_rel or Path(backup_rel).is_absolute():
-                raise ValueError(f"Invalid manifest backup_rel path: {backup_rel!r}")
-            backup_path = backups_dir / backup_rel
-            _assert_under_home(backup_path, ctx.home)
-            _assert_under_home(backup_path, backups_dir)
+        _, dst, existed_before, backup_path = _validate_manifest_item(
+            item, ctx.home, backups_dir
+        )
         validated_items.append((dst, existed_before, backup_path))
 
     changes = 0
     for dst, existed_before, backup_path in validated_items:
-        if not existed_before:
-            if dst.is_dir():
-                changes += len(read_tree_files(dst))
-                shutil.rmtree(dst)
-                _cleanup_empty_parents(dst, ctx.home)
-            elif dst.is_file():
-                changes += 1
-                dst.unlink()
-                _cleanup_empty_parents(dst, ctx.home)
-        elif backup_path is not None:
-            if backup_path.is_dir():
-                if dst.is_dir():
-                    shutil.rmtree(dst)
-                shutil.copytree(backup_path, dst)
-                changes += len(read_tree_files(dst))
-            elif backup_path.is_file():
-                _apply_bytes_write(dst, backup_path.read_bytes())
-                changes += 1
+        changes += _restore_or_remove_target(dst, existed_before, backup_path, ctx.home)
 
     if ctx.runtime_home.exists():
         shutil.rmtree(ctx.runtime_home)

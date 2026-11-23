@@ -59,11 +59,15 @@ def plan(ctx: Context) -> list[Action]:
     )
 
     sync_skills = _load_sync_skills(ctx.repo_root)
-    skills_src_root = ctx.repo_root / "core" / "skills"
     overlays_dir = ctx.repo_root / "adapters" / "claude-code" / "overlays"
     skill_map: dict[str, str] = sync_skills.SKILL_MAP
+    skill_roots = [ctx.repo_root / "core" / "skills"]
+    if "clinical" in ctx.packs:
+        skill_roots.append(ctx.repo_root / "packs" / "clinical" / "skills")
 
-    if skills_src_root.is_dir():
+    for skills_src_root in skill_roots:
+        if not skills_src_root.is_dir():
+            continue
         for skill_dir in sorted(skills_src_root.iterdir(), key=lambda p: p.name):
             if not skill_dir.is_dir() or skill_dir.name.startswith((".", "_")):
                 continue

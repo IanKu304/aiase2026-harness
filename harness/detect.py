@@ -25,9 +25,12 @@ class Adapter(Protocol):
 ADAPTER_PATHS: dict[str, str] = {
     "claude": "adapters/claude-code/adapter.py",
     "agy": "adapters/antigravity/adapter.py",
+    "codex": "adapters/codex/adapter.py",
+    "cursor": "adapters/cursor/adapter.py",
+    "hermes": "adapters/hermes/adapter.py",
 }
 
-KNOWN_AGENTS: tuple[str, ...] = ("claude", "agy")
+KNOWN_AGENTS: tuple[str, ...] = ("claude", "agy", "codex", "cursor", "hermes")
 
 
 def _load_adapter_module(name: str, path: Path) -> Adapter:

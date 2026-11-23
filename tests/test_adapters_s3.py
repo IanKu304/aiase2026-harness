@@ -237,7 +237,9 @@ def test_s4_clinical_pack_everywhere(tmp_path: Path) -> None:
     assert mdc.startswith(CLINICAL_HEADER)
     ehr = _norm((REPO / "packs" / "clinical" / "rules" / "EHR_PROCESSING.md").read_text(encoding="utf-8")).strip()
     assert mdc[len(CLINICAL_HEADER):].strip() == ehr
-    _assert_clean(home)
+    # Installed targets only: .aiase-harness/backups legitimately keeps pre-install bytes.
+    for rel in (".claude/skills", ".gemini/config/plugins/aiase-harness", ".agents", ".codex", ".cursor", ".hermes"):
+        _assert_clean(home / rel)
     _roundtrip(home, local, before, "--packs", "clinical")
 
 

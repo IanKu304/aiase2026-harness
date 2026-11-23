@@ -91,10 +91,10 @@ core 內以原名保存。目的地名稱不同時（例如 `caveman-mode` → `
 | Agent | 規則 | Skills | 機械化護欄 (PreToolUse) | 狀態 |
 |---|---|---|---|---|
 | Claude Code | `~/.claude/CLAUDE.md` 受管區塊 | `~/.claude/skills/` | ✅ settings.json hooks + deny | 現行，搬遷即可 |
-| Antigravity (agy) | `~/.gemini/GEMINI.md` 受管區塊 | 待確認位置 | ✅ `~/.gemini/config/hooks.json` | 現行，搬遷即可 |
-| Codex | `~/.codex/AGENTS.md` 受管區塊 | 待查證 | ❓ 待查官方文件 | S3 先查證再實作 |
-| Cursor | 待查證（使用者規則多在 UI） | 待查證 | ❓ 待查官方文件 | S3 先查證再實作 |
-| Hermes / 本機 LLM | 透過 delegation skill | 由委派方（Claude）載入 | ⚠️ 只能靠包裝器（`agy_guard` 泛化） | S3 |
+| Antigravity (agy) | `~/.gemini/GEMINI.md` 受管區塊 | `~/.gemini/config/plugins/aiase-harness/skills/` | ✅ `~/.gemini/config/hooks.json`（實測） | S2d 完成 |
+| Codex | `~/.codex/AGENTS.md` 受管區塊（[官方](https://developers.openai.com/codex/guides/agents-md)） | `~/.agents/skills/`（[官方](https://learn.chatgpt.com/docs/customization/overview)） | ❌ 僅規則（上游有 `~/.codex/hooks.json`，本機未安裝 Codex 無法實測） | S3 完成 |
+| Cursor | `~/.cursor/rules/aiase-harness.mdc`（[官方](https://cursor.com/help/customization/rules)） | 不安裝 | ❌ 僅規則（本機 Cursor 1.4.2 無 hooks） | S3 完成 |
+| Hermes / 本機 LLM | `<HERMES_HOME>/SOUL.md` 受管區塊（[官方](https://hermes-agent.nousresearch.com/docs/user-guide/features/context-files)） | `<HERMES_HOME>/skills/aiase-harness/`（[官方](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)） | ⚠️ 僅規則；委派時靠 `agy_guard.py` 包裝 | S3 完成 |
 
 規則：查不到可靠的 hook API → 該 agent 標為「僅規則」，**不得**宣稱有護欄。
 
