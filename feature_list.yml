@@ -92,7 +92,7 @@ tasks:
     stage: 3
     depends_on: [s3_more_adapters, s4_clinical_pack]
     skills: [harness-consistency-guardian]
-    status: pending
+    status: in_progress
     attempts: 0
     writes: ["README.md", "docs/"]
     notes: "README、能力對照表定稿、sensitive_scan 0 命中、使用者確認公司政策後才建立私有 GitHub remote 並 push。"

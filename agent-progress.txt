@@ -69,3 +69,14 @@ Next session should:
 Next session should:
 - S3 Codex/Cursor/Hermes adapters; S4 clinical pack (data_gateway); S5 release (README, full-history sensitive scan, private GitHub after user approval).
 - Follow-ups: harness_check criteria_hash covers all tests/ (re-freeze churn); realdata_guard false positive on "widget_code".
+
+## 2026-11-23 Auto-continue run (S3, S4, S5 prep)
+- harness_check: criteria_hash now scoped to task-level `tests_frozen` (a72645b); s2's tests_frozen was nested under sprint_contract, moved up.
+- S3+S4 (db86424): codex/cursor/hermes adapters, portable skill set in harness/skills.py, clinical pack to every skill target, manifest pruning. 182 tests, reviewer SIGNED, s3/s4 frozen.
+- Real home reinstalled with --packs clinical: cursor .mdc + Hermes SOUL.md block + Hermes skills/aiase-harness (hermes skills list shows 8). Codex not installed -> skipped. agy guard still DENIES Get-Content.
+- realdata_guard "widget_code" false positive: kept as intended conservative behaviour (documented in README).
+- S5: README rewritten; full-history scan of all 142 blobs + commit messages clean (sensitive_scan on exported blobs).
+- S5 NOT done: push needs user approval. All commits authored with a university email; decide whether to rewrite to GitHub noreply before pushing.
+
+Next session should:
+- Ask user: company policy OK? author email rewrite? then `gh repo create <name> --private` and push.
