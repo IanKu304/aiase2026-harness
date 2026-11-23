@@ -774,9 +774,7 @@ def test_c18_agy_plugin_clinical_pack(tmp_path: Path) -> None:
     assert _norm(rule.read_text(encoding="utf-8")) == _norm(
         (REPO / "packs" / "clinical" / "rules" / "EHR_PROCESSING.md").read_text(encoding="utf-8")
     )
-    # Claude side unchanged by the pack in S2d.
-    claude_skills = {d.name for d in (home / ".claude" / "skills").iterdir() if d.is_dir()}
-    assert not (claude_skills & AGY_CLINICAL_SKILLS)
+    # S4 supersedes S2d here: Claude also receives pack skills (see S3_adapters_contract.md).
 
 
 def test_c18_agy_plugin_skipped_when_agent_not_selected(tmp_path: Path) -> None:

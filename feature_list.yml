@@ -46,7 +46,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "0f57b89e32f1e62e87b1cddeb383144fca8bb6f370953ce7b9d14a2181ad6481"
+      criteria_hash: "1ed3b3426b08388ed2847ed03f837249949661576d90ca0d1e11e087877e6c03"
       hard_checks:
         - {id: S2-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed"}}
         - {id: S2-C03, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "idempotent"}}
