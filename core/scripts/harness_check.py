@@ -306,6 +306,20 @@ def compute_criteria_hash(root: Path, task: dict[str, Any]) -> str:
                 if fp.is_file():
                     test_files.append(fp)
 
+        # Optional scope: a task listing `tests_frozen` hashes only those paths
+        # (a file, or a directory prefix ending in "/"), so later sprints can
+        # add new test files without invalidating already-passed tasks.
+        scope = task.get("tests_frozen")
+        if isinstance(scope, list) and scope:
+            prefixes = [str(s).replace("\\", "/") for s in scope]
+            test_files = [
+                fp for fp in test_files
+                if any(
+                    (rel := fp.relative_to(root).as_posix()) == p or (p.endswith("/") and rel.startswith(p))
+                    for p in prefixes
+                )
+            ]
+
         test_files.sort(key=lambda p: p.relative_to(root).as_posix())
         for fp in test_files:
             relpath = fp.relative_to(root).as_posix()

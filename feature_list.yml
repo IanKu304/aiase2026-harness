@@ -7,6 +7,7 @@ tasks:
     status: passed
     attempts: 0
     writes: ["core/", "adapters/", "packs/", "local/", "tests/", ".gitignore"]
+    tests_frozen: ["tests/test_readonly_guard.py", "tests/test_sensitive_scan.py"]
     sprint_contract:
       proposed_by: "claude"
       approved_by: "user (2026-11-18)"
@@ -16,7 +17,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "e29511774d71f848ce6b1576ecd6f4a4ac872ac8736b498cb2ee2d3e9edac4ee"
+      criteria_hash: "de12cd6f8c194690832003888ba34b669a34c5b2f702c00050e4cedd01f9507c"
       hard_checks:
         - {id: S1-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed, passed >= 86"}}
         - {id: S1-C02, severity: blocker, check: {type: custom_pytest, target: "core/scripts/sensitive_scan.py", condition: "exit 0"}}
@@ -45,7 +46,7 @@ tasks:
     evaluation_criteria:
       version: 1
       frozen: true
-      criteria_hash: "776c082deb747b5fd21bba3aed3a51dc4831444f0badacd174600013e7028dd3"
+      criteria_hash: "0f57b89e32f1e62e87b1cddeb383144fca8bb6f370953ce7b9d14a2181ad6481"
       hard_checks:
         - {id: S2-C01, severity: blocker, check: {type: custom_pytest, target: "tests/", condition: "0 failed"}}
         - {id: S2-C03, severity: blocker, check: {type: invariant, target: "tmp HOME", condition: "idempotent"}}

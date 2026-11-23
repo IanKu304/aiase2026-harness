@@ -153,6 +153,23 @@ def test_hash_properties(tmp_path):
     assert _hash(tmp_path, "t1") != h1  # test content matters
 
 
+def test_hash_scoped_by_tests_frozen(tmp_path):
+    write(tmp_path / "tests/test_a.py", "def test_a():\n    assert 1\n")
+    write(tmp_path / "tests/fx/data.txt", "d\n")
+    t = task("t1")
+    t["tests_frozen"] = ["tests/test_a.py", "tests/fx/"]
+    fl(tmp_path, [t], "feature_list.yml")
+    h1 = _hash(tmp_path, "t1")
+    write(tmp_path / "tests/test_later_sprint.py", "x = 1\n")
+    write(tmp_path / "tests/fx2/other.txt", "o\n")
+    assert _hash(tmp_path, "t1") == h1  # unrelated new tests do not churn
+    write(tmp_path / "tests/fx/data.txt", "changed\n")
+    assert _hash(tmp_path, "t1") != h1  # frozen dir content matters
+    write(tmp_path / "tests/fx/data.txt", "d\n")
+    write(tmp_path / "tests/test_a.py", "def test_a():\n    assert 2\n")
+    assert _hash(tmp_path, "t1") != h1  # frozen file content matters
+
+
 def test_hash_depends_on_criteria(tmp_path):
     write(tmp_path / "tests/test_a.py", "x = 1\n")
     fl(tmp_path, [task("t1")], "feature_list.yml")
