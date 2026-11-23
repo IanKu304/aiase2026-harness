@@ -59,3 +59,13 @@ Next session should:
 
 Next session should:
 - S2d: antigravity adapter installs core skills for agy (as a plugin under ~/.gemini/config/plugins/, name TBD, with {{RUNTIME_HOME}} substitution); then retire A02 + ~/.gemini/config/hooks guards to the backup folder.
+
+## 2026-11-23 Cutover complete
+- S2d (01af36e): agy plugin ~/.gemini/config/plugins/aiase-harness (6 core + 2 clinical skills, rules/EHR_PROCESSING.md). Installed with --packs clinical; content == A02 except new script paths.
+- Retired to ~/aiase-legacy-backup/2026-11-20/: A02_aiase-harness (with its .git), ~/.gemini/config/hooks, ~/.claude/hooks. (Antigravity desktop app must be closed to move plugin dirs.)
+- Verified after retirement: agy Get-Content DENIED by readonly-guard; agy lists caveman/orchestrator/timeseries/sprint-contract skills from plugin aiase-harness.
+- Real install command: python install.py --home C:/Users/user --yes --local-dir local --packs clinical
+
+Next session should:
+- S3 Codex/Cursor/Hermes adapters; S4 clinical pack (data_gateway); S5 release (README, full-history sensitive scan, private GitHub after user approval).
+- Follow-ups: harness_check criteria_hash covers all tests/ (re-freeze churn); realdata_guard false positive on "widget_code".
