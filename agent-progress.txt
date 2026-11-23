@@ -80,3 +80,12 @@ Next session should:
 
 Next session should:
 - Ask user: company policy OK? author email rewrite? then `gh repo create <name> --private` and push.
+
+## 2026-11-23 S5 released
+- Author emails rewritten to GitHub noreply (backup bundle: ~/aiase-legacy-backup/aiase-harness-before-email-rewrite.bundle); tree unchanged.
+- Published by user via GitHub Desktop: https://github.com/IanKu304/aiase-harness (private: anonymous API -> 404; ls-remote master == local).
+- All sprints S1-S5 passed.
+
+Next session should:
+- Optional: Codex/Cursor/Hermes PreToolUse guards once those tools are installed/upgraded and testable; clinical data_gateway implementation.
+- After editing repo: reinstall with `python install.py --home C:/Users/user --yes --local-dir local --packs clinical`, then push via GitHub Desktop.
