@@ -5,7 +5,6 @@
       "Bash(agy -c -p *)",
       "Bash(agy models)",
       "Bash(python \"{{RUNTIME_HOME}}/scripts/agy_guard.py\" -- agy -p *)",
-      "Bash(python \"{{RUNTIME_HOME}}/scripts/sync_skills.py\"*)",
       "Bash(python \"{{RUNTIME_HOME}}/scripts/harness_check.py\"*)"
     ],
     "deny": [

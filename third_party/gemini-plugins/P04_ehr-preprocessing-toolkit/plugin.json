@@ -1,0 +1,24 @@
+{
+  "name": "ehr-preprocessing-toolkit",
+  "displayName": "EHR Preprocessing & Table 1 Analysis Toolkit",
+  "version": "1.1.0",
+  "description": "Comprehensive preprocessing and analysis skill bag for Electronic Health Records (EHR) and clinical laboratory data, covering multi-table merging, plausibility sanity checks, missing data imputation, robust scaling, and publication-grade Table 1 baseline patient characteristics generation across SAS, R, and Python.",
+  "author": {
+    "name": "Clinical Data Science Research Team"
+  },
+  "license": "Apache-2.0",
+  "keywords": [
+    "ehr",
+    "clinical-data",
+    "data-preprocessing",
+    "table1",
+    "baseline-characteristics",
+    "patient-characteristics",
+    "statistical-tests",
+    "sas",
+    "r",
+    "python",
+    "sanity-check",
+    "imputation"
+  ]
+}

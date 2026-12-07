@@ -1,0 +1,364 @@
+meta:
+  theme: academic
+  profile: academic-paper
+  figureType: architecture
+  title: "LSTM Cell Architecture"
+  description: "Long Short-Term Memory cell structure with forget, input, and output gates operating on cell state and hidden state."
+  canvas: 860x540
+
+nodes:
+  # ============================================================================
+  # Background Containers
+  # ============================================================================
+  - id: cell_frame
+    label: " "
+    type: service
+    bounds: { x: 120, y: 70, width: 590, height: 350 }
+    style:
+      fillColor: "#F9FAFB"
+      strokeColor: "#111827"
+      strokeWidth: 2
+
+  - id: forget_panel
+    label: " "
+    type: service
+    bounds: { x: 140, y: 110, width: 140, height: 290 }
+    style:
+      fillColor: "#E0E7FF"
+      strokeColor: "#C7D2FE"
+      strokeWidth: 1
+
+  - id: input_panel
+    label: " "
+    type: service
+    bounds: { x: 280, y: 110, width: 230, height: 290 }
+    style:
+      fillColor: "#DCFCE7"
+      strokeColor: "#BBF7D0"
+      strokeWidth: 1
+
+  - id: output_panel
+    label: " "
+    type: service
+    bounds: { x: 510, y: 110, width: 180, height: 290 }
+    style:
+      fillColor: "#E0F2FE"
+      strokeColor: "#BAE6FD"
+      strokeWidth: 1
+
+  - id: cell_title
+    label: "LSTM Memory Cell"
+    type: text
+    bounds: { x: 320, y: 78, width: 200, height: 26 }
+    style:
+      fontSize: 16
+      fontWeight: 700
+      align: center
+      fontColor: "#111827"
+
+  - id: forget_title
+    label: "Forget gate"
+    type: text
+    bounds: { x: 155, y: 118, width: 110, height: 22 }
+    style:
+      fontSize: 14
+      fontStyle: 2
+      fontWeight: 700
+      align: center
+      fontColor: "#374151"
+
+  - id: input_title
+    label: "Input gate"
+    type: text
+    bounds: { x: 335, y: 118, width: 110, height: 22 }
+    style:
+      fontSize: 14
+      fontStyle: 2
+      fontWeight: 700
+      align: center
+      fontColor: "#374151"
+
+  - id: output_title
+    label: "Output gate"
+    type: text
+    bounds: { x: 545, y: 118, width: 110, height: 22 }
+    style:
+      fontSize: 14
+      fontStyle: 2
+      fontWeight: 700
+      align: center
+      fontColor: "#374151"
+
+  # ============================================================================
+  # Input / Output Outside Boxes
+  # ============================================================================
+  - id: c_prev
+    label: "C_(t-1)"
+    type: service
+    bounds: { x: 20, y: 150, width: 80, height: 40 }
+    style:
+      fillColor: "#A5D6A7"
+      strokeColor: "#388E3C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: h_prev
+    label: "h_(t-1)"
+    type: service
+    bounds: { x: 20, y: 355, width: 80, height: 40 }
+    style:
+      fillColor: "#CFD8DC"
+      strokeColor: "#78909C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: x_t
+    label: "X_t"
+    type: operator
+    bounds: { x: 160, y: 440, width: 42, height: 42 }
+    style:
+      fillColor: "#BBDEFB"
+      strokeColor: "#1E88E5"
+      strokeWidth: 1.5
+      fontSize: 15
+      fontWeight: 700
+
+  - id: c_next
+    label: "C_t"
+    type: service
+    bounds: { x: 730, y: 150, width: 80, height: 40 }
+    style:
+      fillColor: "#A5D6A7"
+      strokeColor: "#388E3C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: h_next
+    label: "h_t"
+    type: service
+    bounds: { x: 730, y: 355, width: 80, height: 40 }
+    style:
+      fillColor: "#CFD8DC"
+      strokeColor: "#78909C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: h_top
+    label: "h_t"
+    type: service
+    bounds: { x: 645, y: 15, width: 70, height: 36 }
+    style:
+      fillColor: "#CFD8DC"
+      strokeColor: "#78909C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  # ============================================================================
+  # Gate Components
+  # ============================================================================
+  - id: sigma_f
+    label: "σ"
+    type: gate
+    bounds: { x: 180, y: 305, width: 60, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: op_f_mul
+    label: "×"
+    type: operator
+    bounds: { x: 195, y: 154, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  - id: sigma_i
+    label: "σ"
+    type: gate
+    bounds: { x: 295, y: 305, width: 60, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: tanh_i
+    label: "tanh"
+    type: gate
+    bounds: { x: 395, y: 305, width: 70, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 15
+      fontWeight: 700
+
+  - id: op_i_mul
+    label: "×"
+    type: operator
+    bounds: { x: 414, y: 240, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  - id: op_c_add
+    label: "+"
+    type: operator
+    bounds: { x: 414, y: 154, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  - id: sigma_o
+    label: "σ"
+    type: gate
+    bounds: { x: 525, y: 305, width: 60, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: tanh_o
+    label: "tanh"
+    type: gate
+    bounds: { x: 605, y: 210, width: 70, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 15
+      fontWeight: 700
+
+  - id: op_o_mul
+    label: "×"
+    type: operator
+    bounds: { x: 624, y: 275, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+edges:
+  - from: c_prev
+    to: op_f_mul
+    type: primary
+
+  - from: op_f_mul
+    to: op_c_add
+    type: primary
+
+  - from: op_c_add
+    to: c_next
+    type: primary
+
+  - from: op_c_add
+    to: tanh_o
+    type: primary
+    waypoints:
+      - { x: 640, y: 170 }
+      - { x: 640, y: 210 }
+
+  - from: tanh_o
+    to: op_o_mul
+    type: primary
+
+  - from: h_prev
+    to: sigma_f
+    type: primary
+    waypoints:
+      - { x: 100, y: 375 }
+      - { x: 210, y: 375 }
+
+  - from: x_t
+    to: sigma_f
+    type: primary
+    waypoints:
+      - { x: 181, y: 440 }
+      - { x: 181, y: 375 }
+
+  - from: sigma_f
+    to: op_f_mul
+    type: primary
+
+  - from: sigma_f
+    to: sigma_i
+    type: primary
+    waypoints:
+      - { x: 210, y: 375 }
+      - { x: 325, y: 375 }
+
+  - from: sigma_i
+    to: op_i_mul
+    type: primary
+    waypoints:
+      - { x: 325, y: 256 }
+      - { x: 414, y: 256 }
+
+  - from: sigma_i
+    to: tanh_i
+    type: primary
+    waypoints:
+      - { x: 325, y: 375 }
+      - { x: 430, y: 375 }
+
+  - from: tanh_i
+    to: op_i_mul
+    type: primary
+
+  - from: op_i_mul
+    to: op_c_add
+    type: primary
+
+  - from: tanh_i
+    to: sigma_o
+    type: primary
+    waypoints:
+      - { x: 430, y: 375 }
+      - { x: 555, y: 375 }
+
+  - from: sigma_o
+    to: op_o_mul
+    type: primary
+    waypoints:
+      - { x: 555, y: 291 }
+      - { x: 624, y: 291 }
+
+  - from: op_o_mul
+    to: h_next
+    type: primary
+    waypoints:
+      - { x: 640, y: 375 }
+      - { x: 730, y: 375 }
+
+  - from: op_o_mul
+    to: h_top
+    type: primary
+    waypoints:
+      - { x: 680, y: 375 }
+      - { x: 680, y: 51 }

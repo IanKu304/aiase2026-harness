@@ -27,6 +27,12 @@ PORTABLE = {
     "drawio-architecture",
     "harness-consistency-guardian",
     "sprint-contract-auditor",
+    "diagram-design",
+    "drawio",
+    "drawio-academic-skills",
+    "frontend-design",
+    "genoffice",
+    "paper-neural-architect",
 }
 CLINICAL = {"timeseries-clinical-stats", "timeseries-xai-guidance"}
 CURSOR_HEADER = (

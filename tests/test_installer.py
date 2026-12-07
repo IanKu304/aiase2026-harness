@@ -707,6 +707,12 @@ AGY_CORE_SKILLS = {
     "drawio-architecture",
     "harness-consistency-guardian",
     "sprint-contract-auditor",
+    "diagram-design",
+    "drawio",
+    "drawio-academic-skills",
+    "frontend-design",
+    "genoffice",
+    "paper-neural-architect",
 }
 AGY_CLINICAL_SKILLS = {"timeseries-clinical-stats", "timeseries-xai-guidance"}
 

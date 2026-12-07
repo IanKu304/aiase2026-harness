@@ -1,0 +1,921 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2300" width="2000" height="2300" style="background:#F8FAFD; font-family:'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;">
+<defs>
+    <!-- Shadows -->
+    <filter id="card-shadow" x="-5%" y="-5%" width="110%" height="115%" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#0F172A" flood-opacity="0.06"/>
+    </filter>
+    <filter id="block-shadow" x="-10%" y="-10%" width="120%" height="130%" filterUnits="userSpaceOnUse">
+        <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+
+    <!-- Markers -->
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#64748B"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#0284C7"/>
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D97706"/>
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#16A34A"/>
+    </marker>
+
+    <!-- Block Gradients -->
+    <linearGradient id="g-conv" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#BAE6FD"/>
+        <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+
+    <linearGradient id="g-c2f" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FEF3C7"/>
+        <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+
+    <linearGradient id="g-sppf" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#BFDBFE"/>
+        <stop offset="100%" stop-color="#93C5FD"/>
+    </linearGradient>
+
+    <linearGradient id="g-upsample" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#DCFCE7"/>
+        <stop offset="100%" stop-color="#BBF7D0"/>
+    </linearGradient>
+
+    <linearGradient id="g-concat" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FEF08A"/>
+        <stop offset="100%" stop-color="#FDE047"/>
+    </linearGradient>
+
+    <linearGradient id="g-detect" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#D1FAE5"/>
+        <stop offset="50%" stop-color="#A7F3D0"/>
+        <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+
+    <linearGradient id="g-loss" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#EEF2FF"/>
+        <stop offset="100%" stop-color="#E0E7FF"/>
+    </linearGradient>
+
+    <!-- 3D Cube Colors -->
+    <linearGradient id="cube-top" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#F0F9FF"/>
+        <stop offset="100%" stop-color="#E0F2FE"/>
+    </linearGradient>
+    <linearGradient id="cube-front" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#BAE6FD"/>
+        <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="cube-side" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38BDF8"/>
+        <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+</defs>
+<rect width="2000" height="2300" fill="#F8FAFC"/>
+<g opacity="0.35">
+<line x1="0" y1="0" x2="0" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="50" y1="0" x2="50" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="100" y1="0" x2="100" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="150" y1="0" x2="150" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="200" y1="0" x2="200" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="250" y1="0" x2="250" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="300" y1="0" x2="300" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="350" y1="0" x2="350" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="400" y1="0" x2="400" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="450" y1="0" x2="450" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="500" y1="0" x2="500" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="550" y1="0" x2="550" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="600" y1="0" x2="600" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="650" y1="0" x2="650" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="700" y1="0" x2="700" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="750" y1="0" x2="750" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="800" y1="0" x2="800" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="850" y1="0" x2="850" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="900" y1="0" x2="900" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="950" y1="0" x2="950" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1000" y1="0" x2="1000" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1050" y1="0" x2="1050" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1100" y1="0" x2="1100" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1150" y1="0" x2="1150" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1200" y1="0" x2="1200" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1250" y1="0" x2="1250" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1300" y1="0" x2="1300" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1350" y1="0" x2="1350" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1400" y1="0" x2="1400" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1450" y1="0" x2="1450" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1500" y1="0" x2="1500" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1550" y1="0" x2="1550" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1600" y1="0" x2="1600" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1650" y1="0" x2="1650" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1700" y1="0" x2="1700" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1750" y1="0" x2="1750" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1800" y1="0" x2="1800" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1850" y1="0" x2="1850" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1900" y1="0" x2="1900" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="1950" y1="0" x2="1950" y2="2300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="0" x2="2000" y2="0" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="50" x2="2000" y2="50" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="100" x2="2000" y2="100" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="150" x2="2000" y2="150" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="200" x2="2000" y2="200" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="250" x2="2000" y2="250" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="300" x2="2000" y2="300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="350" x2="2000" y2="350" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="400" x2="2000" y2="400" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="450" x2="2000" y2="450" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="500" x2="2000" y2="500" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="550" x2="2000" y2="550" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="600" x2="2000" y2="600" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="650" x2="2000" y2="650" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="700" x2="2000" y2="700" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="750" x2="2000" y2="750" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="800" x2="2000" y2="800" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="850" x2="2000" y2="850" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="900" x2="2000" y2="900" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="950" x2="2000" y2="950" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1000" x2="2000" y2="1000" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1050" x2="2000" y2="1050" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1100" x2="2000" y2="1100" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1150" x2="2000" y2="1150" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1200" x2="2000" y2="1200" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1250" x2="2000" y2="1250" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1300" x2="2000" y2="1300" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1350" x2="2000" y2="1350" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1400" x2="2000" y2="1400" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1450" x2="2000" y2="1450" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1500" x2="2000" y2="1500" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1550" x2="2000" y2="1550" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1600" x2="2000" y2="1600" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1650" x2="2000" y2="1650" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1700" x2="2000" y2="1700" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1750" x2="2000" y2="1750" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1800" x2="2000" y2="1800" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1850" x2="2000" y2="1850" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1900" x2="2000" y2="1900" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="1950" x2="2000" y2="1950" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="2000" x2="2000" y2="2000" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="2050" x2="2000" y2="2050" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="2100" x2="2000" y2="2100" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="2150" x2="2000" y2="2150" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="2200" x2="2000" y2="2200" stroke="#E2E8F0" stroke-width="1"/>
+<line x1="0" y1="2250" x2="2000" y2="2250" stroke="#E2E8F0" stroke-width="1"/>
+</g>
+<g id="header" transform="translate(60, 40)">
+        <rect x="0" y="0" width="220" height="56" rx="14" fill="#0284C7"/>
+        <text x="24" y="40" fill="#FFFFFF" font-size="36" font-weight="800" letter-spacing="1">YOLOv8</text>
+        <text x="245" y="40" fill="#0F172A" font-size="34" font-weight="800">Complete Model Architecture &amp; Tensor Flow</text>
+        
+        <g transform="translate(1620, 10)">
+            <rect x="0" y="0" width="220" height="38" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#block-shadow)"/>
+            <circle cx="24" cy="19" r="10" fill="#0284C7"/>
+            <text x="44" y="25" fill="#334155" font-size="16" font-weight="700">GitHub: RangeKing</text>
+        </g>
+        <line x1="0" y1="70" x2="1860" y2="70" stroke="#CBD5E1" stroke-width="2"/>
+    </g>
+<g id="backbone-header" transform="translate(60, 130)">
+        <text x="0" y="28" fill="#0369A1" font-size="28" font-weight="800">Backbone</text>
+        <text x="0" y="52" fill="#64748B" font-size="18" font-weight="600">YOLOv8 Backbone (P5)</text>
+    </g>
+<g id="vector-3d-pyramid" transform="translate(60, 200)">
+        <!-- Input cat board (Oblique perspective) -->
+        <g id="pyramid-input">
+            <polygon points="50,225 390,225 500,165 160,165" fill="#0F172A" opacity="0.08"/>
+            <polygon points="40,220 380,220 490,160 150,160" fill="#F1F5F9" stroke="#0284C7" stroke-width="2.5"/>
+            <polygon points="120,210 320,210 400,170 200,170" fill="#FED7AA" stroke="#F97316" stroke-width="1.5"/>
+            <ellipse cx="260" cy="190" rx="35" ry="14" fill="#EA580C" opacity="0.8"/>
+            <circle cx="248" cy="188" r="3" fill="#FFFFFF"/>
+            <circle cx="272" cy="188" r="3" fill="#FFFFFF"/>
+            <polygon points="170,205 310,205 350,175 210,175" fill="none" stroke="#16A34A" stroke-width="2"/>
+            <rect x="170" y="194" width="60" height="11" fill="#16A34A"/>
+            <text x="174" y="202" fill="#FFFFFF" font-size="8" font-weight="700">cat 0.94</text>
+            <text x="210" y="235" fill="#475569" font-size="12" font-weight="700">640 × 640 × 3</text>
+        </g>
+
+        <!-- Upward central connector -->
+        <line x1="280" y1="210" x2="280" y2="10" stroke="#0284C7" stroke-dasharray="4,4" stroke-width="2"/>
+
+        <!-- P1 Slab -->
+        <g id="pyramid-p1" transform="translate(0, -10)">
+            <polygon points="80,185 360,185 450,140 170,140" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="80,185 360,185 360,195 80,195" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="360,185 450,140 450,150 360,195" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="220" y="193" fill="#0F172A" font-size="10" font-weight="800">P1</text>
+        </g>
+
+        <!-- P2 Slab -->
+        <g id="pyramid-p2" transform="translate(0, -35)">
+            <polygon points="110,155 330,155 400,120 180,120" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="110,155 330,155 330,170 110,170" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="330,155 400,120 400,135 330,170" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="220" y="166" fill="#0F172A" font-size="10" font-weight="800">P2</text>
+        </g>
+
+        <!-- P3 Slab -->
+        <g id="pyramid-p3" transform="translate(0, -65)">
+            <polygon points="140,125 300,125 355,100 195,100" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="140,125 300,125 300,145 140,145" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="300,125 355,100 355,120 300,145" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="220" y="139" fill="#0F172A" font-size="10" font-weight="800">P3</text>
+            <line x1="355" y1="110" x2="490" y2="110" stroke="#0284C7" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+        </g>
+
+        <!-- P4 Slab -->
+        <g id="pyramid-p4" transform="translate(0, -100)">
+            <polygon points="170,95 270,95 315,75 215,75" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="170,95 270,95 270,122 170,122" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="270,95 315,75 315,102 270,122" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="220" y="112" fill="#0F172A" font-size="10" font-weight="800">P4</text>
+            <line x1="315" y1="88" x2="490" y2="88" stroke="#0284C7" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+        </g>
+
+        <!-- P5 Slab -->
+        <g id="pyramid-p5" transform="translate(0, -145)">
+            <polygon points="195,65 245,65 275,50 225,50" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="195,65 245,65 245,105 195,105" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1.5"/>
+            <polygon points="245,65 275,50 275,90 245,105" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="220" y="88" fill="#0F172A" font-size="10" font-weight="800">P5</text>
+            <line x1="275" y1="70" x2="490" y2="70" stroke="#0284C7" stroke-width="1.5" marker-end="url(#arr-blue)"/>
+        </g>
+    </g>
+<g id="input-dim-top" transform="translate(210, 465)">
+        <text x="60" y="15" text-anchor="middle" fill="#0F172A" font-size="14" font-weight="700">640 × 640 × 3</text>
+        <line x1="60" y1="20" x2="60" y2="35" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+    </g>
+<g id="bb-layer-0" class="interactive-block" data-name="Conv" transform="translate(120, 500)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">0</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">P1</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">Conv</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="bb-conn-0">
+                <line x1="270.0" y1="568" x2="270.0" y2="650" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="597.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="614.0" fill="#0F172A" font-size="12" font-weight="700">320×320×64×w</text>
+            </g>
+<g id="bb-layer-1" class="interactive-block" data-name="Conv" transform="translate(120, 650)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">1</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">P2</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">Conv</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="bb-conn-1">
+                <line x1="270.0" y1="718" x2="270.0" y2="800" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="747.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="764.0" fill="#0F172A" font-size="12" font-weight="700">160×160×128×w</text>
+            </g>
+<g id="bb-layer-2" class="interactive-block" data-name="C2f" transform="translate(120, 800)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#D97706" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">2</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700"></text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">C2f</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">shortcut=True, n=3×d</text>
+        </g>
+<g id="bb-conn-2">
+                <line x1="270.0" y1="868" x2="270.0" y2="950" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="897.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="914.0" fill="#0F172A" font-size="12" font-weight="700">160×160×128×w</text>
+            </g>
+<g id="bb-layer-3" class="interactive-block" data-name="Conv" transform="translate(120, 950)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">3</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">P3</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">Conv</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="bb-conn-3">
+                <line x1="270.0" y1="1018" x2="270.0" y2="1100" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="1047.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="1064.0" fill="#0F172A" font-size="12" font-weight="700">80×80×256×w</text>
+            </g>
+<g id="bb-layer-4" class="interactive-block" data-name="C2f" transform="translate(120, 1100)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#D97706" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">4</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Stride=8</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">C2f</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">shortcut=True, n=6×d</text>
+        </g>
+<g id="bb-conn-4">
+                <line x1="270.0" y1="1168" x2="270.0" y2="1250" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="1197.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="1214.0" fill="#0F172A" font-size="12" font-weight="700">80×80×256×w</text>
+            </g>
+<g id="bb-layer-5" class="interactive-block" data-name="Conv" transform="translate(120, 1250)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">5</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">P4</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">Conv</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="bb-conn-5">
+                <line x1="270.0" y1="1318" x2="270.0" y2="1400" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="1347.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="1364.0" fill="#0F172A" font-size="12" font-weight="700">40×40×512×w</text>
+            </g>
+<g id="bb-layer-6" class="interactive-block" data-name="C2f" transform="translate(120, 1400)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#D97706" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">6</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Stride=16</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">C2f</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">shortcut=True, n=6×d</text>
+        </g>
+<g id="bb-conn-6">
+                <line x1="270.0" y1="1468" x2="270.0" y2="1550" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="1497.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="1514.0" fill="#0F172A" font-size="12" font-weight="700">40×40×512×w</text>
+            </g>
+<g id="bb-layer-7" class="interactive-block" data-name="Conv" transform="translate(120, 1550)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">7</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">P5</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">Conv</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="bb-conn-7">
+                <line x1="270.0" y1="1618" x2="270.0" y2="1700" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="1647.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="1664.0" fill="#0F172A" font-size="12" font-weight="700">20×20×512×w×r</text>
+            </g>
+<g id="bb-layer-8" class="interactive-block" data-name="C2f" transform="translate(120, 1700)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#D97706" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">8</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700"></text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">C2f</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">shortcut=True, n=3×d</text>
+        </g>
+<g id="bb-conn-8">
+                <line x1="270.0" y1="1768" x2="270.0" y2="1850" stroke="#64748B" stroke-width="2" marker-end="url(#arr-gray)"/>
+                <rect x="280.0" y="1797.0" width="160" height="24" rx="6" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="1"/>
+                <text x="290.0" y="1814.0" fill="#0F172A" font-size="12" font-weight="700">20×20×512×w×r</text>
+            </g>
+<g id="bb-layer-9" class="interactive-block" data-name="SPPF" transform="translate(120, 1850)">
+            <rect x="0" y="0" width="300" height="68" rx="12" fill="url(#g-sppf)" stroke="#2563EB" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="240" y="0" width="60" height="68" rx="0" fill="#60A5FA" opacity="0.4"/>
+            <line x1="240" y1="0" x2="240" y2="68" stroke="#2563EB" stroke-width="1.5"/>
+            <text x="270" y="28" text-anchor="middle" fill="#0F172A" font-size="18" font-weight="800">9</text>
+            <text x="270" y="50" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="700">Stride=32</text>
+            
+            <text x="20" y="32" fill="#0F172A" font-size="22" font-weight="800">SPPF</text>
+            <text x="20" y="52" fill="#334155" font-size="13" font-weight="600">k=5, s=1, p=2</text>
+        </g>
+<g id="bb-output-9" transform="translate(120, 1933)">
+                <text x="20" y="20" fill="#0F172A" font-size="13" font-weight="700">20×20×512×w×r</text>
+                <text x="20" y="40" fill="#64748B" font-size="12" font-weight="600">Stride=32</text>
+            </g>
+<g id="backbone-footer" transform="translate(60, 2080)">
+        <text x="60" y="30" fill="#64748B" font-size="14" font-weight="600">Note: height × width × channel</text>
+        <text x="200" y="85" text-anchor="middle" fill="#0F172A" font-size="34" font-weight="800">Backbone</text>
+    </g>
+<line x1="570" y1="120" x2="570" y2="2180" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6,4"/>
+<g id="head-header" transform="translate(620, 130)">
+        <text x="0" y="28" fill="#0369A1" font-size="28" font-weight="800">Head</text>
+        <text x="90" y="28" fill="#64748B" font-size="20" font-weight="600">YOLOv8Head</text>
+    </g>
+<g id="head-mini-overview" transform="translate(620, 175)">
+        <g transform="translate(20, 20)">
+            <rect x="0" y="0" width="30" height="24" rx="4" fill="url(#g-upsample)" stroke="#16A34A" stroke-width="1"/>
+            <text x="15" y="16" text-anchor="middle" fill="#15803D" font-size="12" font-weight="800">U</text>
+            <line x1="30" y1="12" x2="70" y2="12" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            
+            <rect x="70" y="0" width="30" height="24" rx="4" fill="url(#g-concat)" stroke="#D97706" stroke-width="1"/>
+            <text x="85" y="16" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">C</text>
+            <line x1="100" y1="12" x2="140" y2="12" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="140" y="0" width="55" height="24" rx="4" fill="url(#g-c2f)" stroke="#D97706" stroke-width="1"/>
+            <text x="167" y="16" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">C2f</text>
+            <line x1="195" y1="12" x2="230" y2="12" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="140" y="32" width="55" height="24" rx="4" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+            <text x="167" y="48" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="800">Conv</text>
+
+            <rect x="0" y="64" width="30" height="24" rx="4" fill="url(#g-upsample)" stroke="#16A34A" stroke-width="1"/>
+            <text x="15" y="80" text-anchor="middle" fill="#15803D" font-size="12" font-weight="800">U</text>
+            <line x1="30" y1="76" x2="70" y2="76" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="70" y="64" width="30" height="24" rx="4" fill="url(#g-concat)" stroke="#D97706" stroke-width="1"/>
+            <text x="85" y="80" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">C</text>
+            <line x1="100" y1="76" x2="140" y2="76" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="140" y="64" width="55" height="24" rx="4" fill="url(#g-c2f)" stroke="#D97706" stroke-width="1"/>
+            <text x="167" y="80" text-anchor="middle" fill="#B45309" font-size="12" font-weight="800">C2f</text>
+
+            <rect x="140" y="96" width="55" height="24" rx="4" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+            <text x="167" y="112" text-anchor="middle" fill="#0369A1" font-size="12" font-weight="800">Conv</text>
+
+            <g transform="translate(260, 0)">
+                <polygon points="0,15 100,15 140,0 40,0" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1"/>
+                <polygon points="0,15 100,15 100,35 0,35" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1"/>
+                <polygon points="100,15 140,0 140,20 100,35" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1"/>
+                <text x="50" y="28" fill="#0F172A" font-size="12" font-weight="800">P5</text>
+                <line x1="140" y1="18" x2="200" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+                <rect x="200" y="4" width="90" height="28" rx="6" fill="url(#g-detect)" stroke="#16A34A" stroke-width="1.5"/>
+                <text x="245" y="23" text-anchor="middle" fill="#065F46" font-size="14" font-weight="800">Detect</text>
+
+                <g transform="translate(0, 45)">
+                    <polygon points="0,15 115,15 155,0 40,0" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1"/>
+                    <polygon points="0,15 115,15 115,35 0,35" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1"/>
+                    <polygon points="115,15 155,0 155,20 115,35" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1"/>
+                    <text x="55" y="28" fill="#0F172A" font-size="12" font-weight="800">P4</text>
+                    <line x1="155" y1="18" x2="200" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+                    <rect x="200" y="4" width="90" height="28" rx="6" fill="url(#g-detect)" stroke="#16A34A" stroke-width="1.5"/>
+                    <text x="245" y="23" text-anchor="middle" fill="#065F46" font-size="14" font-weight="800">Detect</text>
+                </g>
+
+                <g transform="translate(0, 90)">
+                    <polygon points="0,15 130,15 170,0 40,0" fill="url(#cube-top)" stroke="#0284C7" stroke-width="1"/>
+                    <polygon points="0,15 130,15 130,35 0,35" fill="url(#cube-front)" stroke="#0284C7" stroke-width="1"/>
+                    <polygon points="130,15 170,0 170,20 130,35" fill="url(#cube-side)" stroke="#0284C7" stroke-width="1"/>
+                    <text x="60" y="28" fill="#0F172A" font-size="12" font-weight="800">P3</text>
+                    <line x1="170" y1="18" x2="200" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+                    <rect x="200" y="4" width="90" height="28" rx="6" fill="url(#g-detect)" stroke="#16A34A" stroke-width="1.5"/>
+                    <text x="245" y="23" text-anchor="middle" fill="#065F46" font-size="14" font-weight="800">Detect</text>
+                </g>
+            </g>
+        </g>
+
+        <!-- Loss Block -->
+        <g id="loss-block" transform="translate(680, 5)">
+            <rect x="0" y="0" width="260" height="135" rx="14" fill="url(#g-loss)" stroke="#6366F1" stroke-width="1.5" filter="url(#card-shadow)"/>
+            <text x="130" y="125" text-anchor="middle" fill="#312E81" font-size="18" font-weight="800">Loss</text>
+
+            <g transform="translate(20, 20)">
+                <text x="0" y="22" fill="#1E1B4B" font-size="14" font-weight="700">Bbox.</text>
+                <polygon points="50,15 130,15 155,0 75,0" fill="#FFFFFF" stroke="#6366F1" stroke-width="1"/>
+                <polygon points="50,15 130,15 130,30 50,30" fill="#EEF2FF" stroke="#6366F1" stroke-width="1"/>
+                <polygon points="130,15 155,0 155,15 130,30" fill="#C7D2FE" stroke="#6366F1" stroke-width="1"/>
+                <text x="90" y="24" text-anchor="middle" fill="#4338CA" font-size="11" font-weight="700">4×reg_max</text>
+                <text x="175" y="16" fill="#4338CA" font-size="13" font-weight="800">CIoU</text>
+                <text x="175" y="30" fill="#4338CA" font-size="13" font-weight="800">+DFL</text>
+            </g>
+
+            <g transform="translate(20, 68)">
+                <text x="0" y="22" fill="#1E1B4B" font-size="14" font-weight="700">Cls.</text>
+                <polygon points="50,15 130,15 155,0 75,0" fill="#FFFFFF" stroke="#6366F1" stroke-width="1"/>
+                <polygon points="50,15 130,15 130,30 50,30" fill="#EEF2FF" stroke="#6366F1" stroke-width="1"/>
+                <polygon points="130,15 155,0 155,15 130,30" fill="#C7D2FE" stroke="#6366F1" stroke-width="1"/>
+                <text x="90" y="24" text-anchor="middle" fill="#4338CA" font-size="12" font-weight="700">nc</text>
+                <text x="175" y="24" fill="#4338CA" font-size="14" font-weight="800">BCE</text>
+            </g>
+        </g>
+    </g>
+<g id="details-panel" transform="translate(620, 330)">
+        <rect x="0" y="0" width="1320" height="860" rx="20" fill="#FFFBEB" stroke="#FDE68A" stroke-width="2" filter="url(#card-shadow)"/>
+        <text x="30" y="42" fill="#78350F" font-size="28" font-weight="800">Details</text>
+
+        <!-- 1. C2f Exploded Diagram -->
+        <g id="det-c2f-zoom" transform="translate(25, 60)">
+            <rect x="0" y="0" width="370" height="490" rx="14" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5" opacity="0.6"/>
+            <text x="20" y="480" fill="#92400E" font-size="18" font-weight="800">C2f</text>
+            <text x="60" y="480" fill="#B45309" font-size="13" font-weight="700">shortcut=?, n</text>
+
+            <text x="185" y="24" text-anchor="middle" fill="#78350F" font-size="12" font-weight="700">h × w × c_in</text>
+            <line x1="185" y1="28" x2="185" y2="45" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="105" y="45" width="160" height="42" rx="8" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="185" y="65" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="800">Conv</text>
+            <text x="185" y="79" text-anchor="middle" fill="#334155" font-size="10" font-weight="600">k=1, s=1, p=0, c=c_out</text>
+
+            <text x="185" y="103" text-anchor="middle" fill="#78350F" font-size="11" font-weight="700">h × w × c_out</text>
+            <line x1="185" y1="106" x2="185" y2="120" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            <rect x="105" y="120" width="160" height="30" rx="6" fill="#BBF7D0" stroke="#16A34A" stroke-width="1.5"/>
+            <text x="185" y="140" text-anchor="middle" fill="#166534" font-size="14" font-weight="800">Split</text>
+
+            <!-- Branch 0 bypass -->
+            <path d="M 125 150 L 125 350 L 145 350" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            <text x="40" y="180" fill="#78350F" font-size="11" font-weight="700">h×w×0.5c_out</text>
+
+            <!-- Branch 1 Bottleneck chain -->
+            <path d="M 245 150 L 245 170" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            <text x="210" y="165" fill="#78350F" font-size="11" font-weight="700">h×w×0.5c_out</text>
+
+            <rect x="175" y="170" width="140" height="45" rx="8" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+            <text x="245" y="190" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Bottleneck</text>
+            <text x="245" y="204" text-anchor="middle" fill="#92400E" font-size="10" font-weight="600">shortcut=?</text>
+            
+            <path d="M 175 192 L 150 192 L 150 350" fill="none" stroke="#64748B" stroke-width="1.5"/>
+
+            <line x1="245" y1="215" x2="245" y2="235" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            <text x="245" y="248" text-anchor="middle" fill="#78350F" font-size="14" font-weight="800">. . .</text>
+            <line x1="245" y1="255" x2="245" y2="275" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="175" y="275" width="140" height="45" rx="8" fill="#FDE68A" stroke="#D97706" stroke-width="1.5"/>
+            <text x="245" y="295" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Bottleneck</text>
+            <text x="245" y="309" text-anchor="middle" fill="#92400E" font-size="10" font-weight="600">shortcut=?</text>
+
+            <path d="M 175 297 L 160 297 L 160 350" fill="none" stroke="#64748B" stroke-width="1.5"/>
+            <path d="M 245 320 L 245 340 L 225 340 L 225 350" fill="none" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="105" y="350" width="160" height="28" rx="6" fill="url(#g-concat)" stroke="#D97706" stroke-width="1.5"/>
+            <text x="185" y="369" text-anchor="middle" fill="#92400E" font-size="14" font-weight="800">Concat</text>
+
+            <text x="185" y="392" text-anchor="middle" fill="#78350F" font-size="11" font-weight="700">h×w×0.5(n+2)c_out</text>
+            <line x1="185" y1="395" x2="185" y2="410" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="105" y="410" width="160" height="42" rx="8" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="185" y="430" text-anchor="middle" fill="#0F172A" font-size="15" font-weight="800">Conv</text>
+            <text x="185" y="444" text-anchor="middle" fill="#334155" font-size="10" font-weight="600">k=1, s=1, p=0, c=c_out</text>
+
+            <text x="185" y="475" text-anchor="middle" fill="#78350F" font-size="12" font-weight="700">h × w × c_out</text>
+        </g>
+
+        <!-- 2. Bottlenecks -->
+        <g id="det-bottlenecks" transform="translate(415, 60)">
+            <g transform="translate(0, 0)">
+                <rect x="0" y="0" width="175" height="185" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+                <text x="12" y="24" fill="#92400E" font-size="15" font-weight="800">Bottleneck</text>
+                <text x="12" y="38" fill="#B45309" font-size="11" font-weight="700">shortcut=True</text>
+
+                <path d="M 22 50 L 22 155 L 72 155" fill="none" stroke="#64748B" stroke-width="1.5"/>
+                
+                <rect x="35" y="48" width="125" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="97" y="65" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="97" y="77" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+                
+                <line x1="97" y1="84" x2="97" y2="98" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+                
+                <rect x="35" y="98" width="125" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="97" y="115" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="97" y="127" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+
+                <line x1="97" y1="134" x2="97" y2="148" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+                <circle cx="97" cy="155" r="8" fill="#FFFFFF" stroke="#0F172A" stroke-width="1.5"/>
+                <text x="97" y="159" text-anchor="middle" fill="#0F172A" font-size="12" font-weight="800">+</text>
+            </g>
+
+            <g transform="translate(0, 205)">
+                <rect x="0" y="0" width="175" height="155" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="1.5"/>
+                <text x="12" y="24" fill="#92400E" font-size="15" font-weight="800">Bottleneck</text>
+                <text x="12" y="38" fill="#B45309" font-size="11" font-weight="700">shortcut=False</text>
+
+                <rect x="25" y="48" width="135" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="92" y="65" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="92" y="77" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+                
+                <line x1="92" y1="84" x2="92" y2="98" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+                
+                <rect x="25" y="98" width="135" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="92" y="115" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="92" y="127" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+            </g>
+        </g>
+
+        <!-- 3. SPPF Module -->
+        <g id="det-sppf" transform="translate(610, 60)">
+            <rect x="0" y="0" width="165" height="295" rx="10" fill="#E0F2FE" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="60" y="28" fill="#0369A1" font-size="18" font-weight="800">SPPF</text>
+
+            <rect x="12" y="38" width="140" height="32" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+            <text x="82" y="55" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+            <text x="82" y="65" text-anchor="middle" fill="#334155" font-size="8" font-weight="600">k=1, s=1, p=0</text>
+
+            <path d="M 152 54 L 158 54 L 158 215 L 138 215" fill="none" stroke="#64748B" stroke-width="1.5"/>
+
+            <rect x="22" y="80" width="120" height="26" rx="5" fill="#E0E7FF" stroke="#6366F1" stroke-width="1"/>
+            <text x="82" y="97" text-anchor="middle" fill="#3730A3" font-size="12" font-weight="700">MaxPool2d</text>
+            
+            <line x1="82" y1="106" x2="82" y2="116" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            <rect x="22" y="116" width="120" height="26" rx="5" fill="#E0E7FF" stroke="#6366F1" stroke-width="1"/>
+            <text x="82" y="133" text-anchor="middle" fill="#3730A3" font-size="12" font-weight="700">MaxPool2d</text>
+
+            <line x1="82" y1="142" x2="82" y2="152" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+            <rect x="22" y="152" width="120" height="26" rx="5" fill="#E0E7FF" stroke="#6366F1" stroke-width="1"/>
+            <text x="82" y="169" text-anchor="middle" fill="#3730A3" font-size="12" font-weight="700">MaxPool2d</text>
+
+            <rect x="18" y="200" width="130" height="26" rx="5" fill="url(#g-concat)" stroke="#D97706" stroke-width="1"/>
+            <text x="82" y="217" text-anchor="middle" fill="#92400E" font-size="12" font-weight="800">Concat</text>
+
+            <rect x="12" y="240" width="140" height="32" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+            <text x="82" y="257" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+            <text x="82" y="267" text-anchor="middle" fill="#334155" font-size="8" font-weight="600">k=1, s=1, p=0</text>
+        </g>
+
+        <!-- 4. Conv Block Definition -->
+        <g id="det-conv" transform="translate(795, 60)">
+            <rect x="0" y="0" width="140" height="295" rx="10" fill="#F0FDFA" stroke="#0D9488" stroke-width="1.5"/>
+            <text x="70" y="28" text-anchor="middle" fill="#0F766E" font-size="18" font-weight="800">Conv</text>
+            <text x="70" y="44" text-anchor="middle" fill="#115E59" font-size="11" font-weight="700">k, s, p, c</text>
+
+            <rect x="12" y="65" width="115" height="42" rx="6" fill="#FED7AA" stroke="#EA580C" stroke-width="1"/>
+            <text x="70" y="86" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="800">Conv2d</text>
+            <text x="70" y="99" text-anchor="middle" fill="#9A3412" font-size="10" font-weight="600">k, s, p, c</text>
+
+            <line x1="70" y1="107" x2="70" y2="125" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="12" y="125" width="115" height="38" rx="6" fill="#BBF7D0" stroke="#16A34A" stroke-width="1"/>
+            <text x="70" y="148" text-anchor="middle" fill="#166534" font-size="12" font-weight="800">BatchNorm2d</text>
+
+            <line x1="70" y1="163" x2="70" y2="185" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+            <rect x="12" y="185" width="115" height="35" rx="6" fill="#BAE6FD" stroke="#0284C7" stroke-width="1"/>
+            <text x="70" y="207" text-anchor="middle" fill="#0369A1" font-size="13" font-weight="800">SiLU</text>
+        </g>
+
+        <!-- 5. Model Scaling Multipliers Table (Clean & Clear, Right Side) -->
+        <g id="det-table" transform="translate(955, 60)">
+            <rect x="0" y="0" width="340" height="175" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#block-shadow)"/>
+            <rect x="0" y="0" width="340" height="32" rx="10" fill="#F8FAFC"/>
+            <text x="14" y="22" fill="#475569" font-size="12" font-weight="700">model</text>
+            <text x="78" y="22" fill="#475569" font-size="12" font-weight="700">d (depth)</text>
+            <text x="165" y="22" fill="#475569" font-size="12" font-weight="700">w (width)</text>
+            <text x="260" y="22" fill="#475569" font-size="12" font-weight="700">r (ratio)</text>
+            <line x1="0" y1="32" x2="340" y2="32" stroke="#E2E8F0" stroke-width="1"/>
+            
+            <g font-size="12" font-weight="600" fill="#334155">
+                <text x="22" y="56">n</text><text x="96" y="56">0.33</text><text x="185" y="56">0.25</text><text x="275" y="56">2.0</text>
+                <text x="22" y="82">s</text><text x="96" y="82">0.33</text><text x="185" y="82">0.50</text><text x="275" y="82">2.0</text>
+                <text x="22" y="108">m</text><text x="96" y="108">0.67</text><text x="185" y="108">0.75</text><text x="275" y="108">1.5</text>
+                <text x="22" y="134">l</text><text x="96" y="134">1.00</text><text x="185" y="134">1.00</text><text x="275" y="134">1.0</text>
+                <text x="22" y="160">x</text><text x="96" y="160">1.00</text><text x="185" y="160">1.25</text><text x="275" y="160">1.0</text>
+            </g>
+        </g>
+
+        <!-- 6. Architectural Highlights Card (Below Table) -->
+        <g id="det-highlights" transform="translate(955, 250)">
+            <rect x="0" y="0" width="340" height="260" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" filter="url(#block-shadow)"/>
+            <rect x="0" y="0" width="340" height="32" rx="10" fill="#F8FAFC"/>
+            <text x="15" y="22" fill="#0F172A" font-size="13" font-weight="800">Architectural Innovations</text>
+            <line x1="0" y1="32" x2="340" y2="32" stroke="#E2E8F0" stroke-width="1"/>
+
+            <g font-size="11" font-weight="600" fill="#334155" transform="translate(14, 45)">
+                <circle cx="5" cy="8" r="3" fill="#0284C7"/>
+                <text x="15" y="12" font-weight="700" fill="#0369A1">C2f vs C3 (YOLOv5):</text>
+                <text x="15" y="27" fill="#64748B">Replaces C3 with split-concat</text>
+                <text x="15" y="42" fill="#64748B">residual flow for gradient richness.</text>
+
+                <circle cx="5" cy="63" r="3" fill="#16A34A"/>
+                <text x="15" y="67" font-weight="700" fill="#15803D">Decoupled Detect Head:</text>
+                <text x="15" y="82" fill="#64748B">Separates classification and</text>
+                <text x="15" y="97" fill="#64748B">bounding box regression branches.</text>
+
+                <circle cx="5" cy="118" r="3" fill="#D97706"/>
+                <text x="15" y="122" font-weight="700" fill="#B45309">Anchor-Free TAL:</text>
+                <text x="15" y="137" fill="#64748B">Task-Aligned Assigner dynamically</text>
+                <text x="15" y="152" fill="#64748B">selects optimal positive anchors.</text>
+
+                <circle cx="5" cy="173" r="3" fill="#6366F1"/>
+                <text x="15" y="177" font-weight="700" fill="#4338CA">DFL + CIoU Loss:</text>
+                <text x="15" y="192" fill="#64748B">Distribution Focal Loss refines</text>
+                <text x="15" y="207" fill="#64748B">sub-pixel bounding box edges.</text>
+            </g>
+        </g>
+
+        <!-- 7. Detect Decoupled Head Structure (Bottom of Details) -->
+        <g id="det-decoupled-head" transform="translate(25, 570)">
+            <rect x="0" y="0" width="910" height="150" rx="14" fill="#F0FDF4" stroke="#16A34A" stroke-width="1.5"/>
+            <text x="25" y="32" fill="#166534" font-size="22" font-weight="800">Detect</text>
+            <rect x="110" y="16" width="105" height="22" rx="6" fill="#DCFCE7"/>
+            <text x="120" y="31" fill="#15803D" font-size="11" font-weight="700">AnchorFree</text>
+            <rect x="225" y="16" width="115" height="22" rx="6" fill="#DCFCE7"/>
+            <text x="235" y="31" fill="#15803D" font-size="11" font-weight="700">Assigner: TAL</text>
+
+            <g transform="translate(60, 50)">
+                <rect x="0" y="0" width="135" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="67" y="18" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="67" y="30" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+                <line x1="135" y1="18" x2="160" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+                <rect x="160" y="0" width="135" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="227" y="18" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="227" y="30" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+                <line x1="295" y1="18" x2="320" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+                <rect x="320" y="0" width="165" height="36" rx="6" fill="#FED7AA" stroke="#EA580C" stroke-width="1"/>
+                <text x="402" y="18" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="800">Conv2d</text>
+                <text x="402" y="30" text-anchor="middle" fill="#9A3412" font-size="9" font-weight="600">k=1, s=1, p=0, c=4×reg_max</text>
+                <line x1="485" y1="18" x2="510" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+                <rect x="510" y="0" width="120" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+                <text x="570" y="22" text-anchor="middle" fill="#92400E" font-size="13" font-weight="800">Bbox. Loss</text>
+            </g>
+
+            <g transform="translate(60, 95)">
+                <rect x="0" y="0" width="135" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="67" y="18" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="67" y="30" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+                <line x1="135" y1="18" x2="160" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+                <rect x="160" y="0" width="135" height="36" rx="6" fill="url(#g-conv)" stroke="#0284C7" stroke-width="1"/>
+                <text x="227" y="18" text-anchor="middle" fill="#0F172A" font-size="13" font-weight="800">Conv</text>
+                <text x="227" y="30" text-anchor="middle" fill="#334155" font-size="9" font-weight="600">k=3, s=1, p=1</text>
+                <line x1="295" y1="18" x2="320" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+                <rect x="320" y="0" width="165" height="36" rx="6" fill="#FED7AA" stroke="#EA580C" stroke-width="1"/>
+                <text x="402" y="18" text-anchor="middle" fill="#9A3412" font-size="13" font-weight="800">Conv2d</text>
+                <text x="402" y="30" text-anchor="middle" fill="#9A3412" font-size="9" font-weight="600">k=1, s=1, p=0, c=nc</text>
+                <line x1="485" y1="18" x2="510" y2="18" stroke="#64748B" stroke-width="1.5" marker-end="url(#arr-gray)"/>
+
+                <rect x="510" y="0" width="120" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-width="1"/>
+                <text x="570" y="22" text-anchor="middle" fill="#92400E" font-size="13" font-weight="800">Cls. Loss</text>
+            </g>
+        </g>
+    </g>
+<g id="head-block-10" class="interactive-block" data-name="Upsample" transform="translate(650, 1820)">
+            <rect x="0" y="0" width="220" height="50" rx="10" fill="url(#g-upsample)" stroke="#16A34A" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="50" rx="0" fill="#4ADE80" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="50" stroke="#16A34A" stroke-width="1.5"/>
+            <text x="198" y="30.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">10</text>
+            
+
+            <text x="20" y="31.0" fill="#0F172A" font-size="20" font-weight="800">Upsample</text>
+            
+        </g>
+<g id="head-block-11" class="interactive-block" data-name="Concat" transform="translate(650, 1690)">
+            <rect x="0" y="0" width="220" height="50" rx="10" fill="url(#g-concat)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="50" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="50" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="30.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">11</text>
+            
+
+            <text x="20" y="31.0" fill="#0F172A" font-size="20" font-weight="800">Concat</text>
+            
+        </g>
+<g id="head-block-12" class="interactive-block" data-name="C2f" transform="translate(650, 1560)">
+            <rect x="0" y="0" width="220" height="60" rx="10" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="60" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="60" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="35.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">12</text>
+            
+
+            <text x="20" y="28" fill="#0F172A" font-size="20" font-weight="800">C2f</text>
+            <text x="20" y="48" fill="#334155" font-size="11" font-weight="600">shortcut=False, n=3×d</text>
+        </g>
+<g id="head-block-13" class="interactive-block" data-name="Upsample" transform="translate(650, 1430)">
+            <rect x="0" y="0" width="220" height="50" rx="10" fill="url(#g-upsample)" stroke="#16A34A" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="50" rx="0" fill="#4ADE80" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="50" stroke="#16A34A" stroke-width="1.5"/>
+            <text x="198" y="30.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">13</text>
+            
+
+            <text x="20" y="31.0" fill="#0F172A" font-size="20" font-weight="800">Upsample</text>
+            
+        </g>
+<g id="head-block-14" class="interactive-block" data-name="Concat" transform="translate(650, 1300)">
+            <rect x="0" y="0" width="220" height="50" rx="10" fill="url(#g-concat)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="50" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="50" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="30.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">14</text>
+            
+
+            <text x="20" y="31.0" fill="#0F172A" font-size="20" font-weight="800">Concat</text>
+            
+        </g>
+<g id="head-block-15" class="interactive-block" data-name="C2f" transform="translate(650, 1200)">
+            <rect x="0" y="0" width="220" height="65" rx="10" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="65" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="65" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="37.5" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">15</text>
+            <text x="198" y="57" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">P3</text>
+
+            <text x="20" y="28" fill="#0F172A" font-size="20" font-weight="800">C2f</text>
+            <text x="20" y="48" fill="#334155" font-size="11" font-weight="600">shortcut=False, n=3×d</text>
+        </g>
+<g id="head-block-16" class="interactive-block" data-name="Conv" transform="translate(1050, 1350)">
+            <rect x="0" y="0" width="220" height="60" rx="10" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="60" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="60" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="198" y="35.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">16</text>
+            <text x="198" y="52" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">P3</text>
+
+            <text x="20" y="28" fill="#0F172A" font-size="20" font-weight="800">Conv</text>
+            <text x="20" y="48" fill="#334155" font-size="11" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="head-block-17" class="interactive-block" data-name="Concat" transform="translate(1050, 1470)">
+            <rect x="0" y="0" width="220" height="50" rx="10" fill="url(#g-concat)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="50" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="50" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="30.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">17</text>
+            
+
+            <text x="20" y="31.0" fill="#0F172A" font-size="20" font-weight="800">Concat</text>
+            
+        </g>
+<g id="head-block-18" class="interactive-block" data-name="C2f" transform="translate(1050, 1580)">
+            <rect x="0" y="0" width="220" height="65" rx="10" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="65" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="65" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="37.5" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">18</text>
+            <text x="198" y="57" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">P4</text>
+
+            <text x="20" y="28" fill="#0F172A" font-size="20" font-weight="800">C2f</text>
+            <text x="20" y="48" fill="#334155" font-size="11" font-weight="600">shortcut=False, n=3×d</text>
+        </g>
+<g id="head-block-19" class="interactive-block" data-name="Conv" transform="translate(1050, 1720)">
+            <rect x="0" y="0" width="220" height="60" rx="10" fill="url(#g-conv)" stroke="#0284C7" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="60" rx="0" fill="#38BDF8" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="60" stroke="#0284C7" stroke-width="1.5"/>
+            <text x="198" y="35.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">19</text>
+            
+
+            <text x="20" y="28" fill="#0F172A" font-size="20" font-weight="800">Conv</text>
+            <text x="20" y="48" fill="#334155" font-size="11" font-weight="600">k=3, s=2, p=1</text>
+        </g>
+<g id="head-block-20" class="interactive-block" data-name="Concat" transform="translate(1050, 1850)">
+            <rect x="0" y="0" width="220" height="50" rx="10" fill="url(#g-concat)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="50" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="50" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="30.0" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">20</text>
+            
+
+            <text x="20" y="31.0" fill="#0F172A" font-size="20" font-weight="800">Concat</text>
+            
+        </g>
+<g id="head-block-21" class="interactive-block" data-name="C2f" transform="translate(1050, 1940)">
+            <rect x="0" y="0" width="220" height="65" rx="10" fill="url(#g-c2f)" stroke="#D97706" stroke-width="2" filter="url(#block-shadow)"/>
+            <rect x="175" y="0" width="45" height="65" rx="0" fill="#F59E0B" opacity="0.4"/>
+            <line x1="175" y1="0" x2="175" y2="65" stroke="#D97706" stroke-width="1.5"/>
+            <text x="198" y="37.5" text-anchor="middle" fill="#0F172A" font-size="16" font-weight="800">21</text>
+            <text x="198" y="57" text-anchor="middle" fill="#0F172A" font-size="11" font-weight="700">P5</text>
+
+            <text x="20" y="28" fill="#0F172A" font-size="20" font-weight="800">C2f</text>
+            <text x="20" y="48" fill="#334155" font-size="11" font-weight="600">shortcut=False, n=3×d</text>
+        </g>
+<g id="detect-head-15" transform="translate(1500, 1200)">
+            <rect x="0" y="0" width="260" height="65" rx="14" fill="url(#g-detect)" stroke="#16A34A" stroke-width="2.5" filter="url(#card-shadow)"/>
+            <text x="130.0" y="38" text-anchor="middle" fill="#065F46" font-size="24" font-weight="800">Detect</text>
+            <text x="130.0" y="55" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">80×80×256×w</text>
+        </g>
+<g id="detect-head-18" transform="translate(1500, 1580)">
+            <rect x="0" y="0" width="260" height="65" rx="14" fill="url(#g-detect)" stroke="#16A34A" stroke-width="2.5" filter="url(#card-shadow)"/>
+            <text x="130.0" y="38" text-anchor="middle" fill="#065F46" font-size="24" font-weight="800">Detect</text>
+            <text x="130.0" y="55" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">40×40×512×w</text>
+        </g>
+<g id="detect-head-21" transform="translate(1500, 1940)">
+            <rect x="0" y="0" width="260" height="65" rx="14" fill="url(#g-detect)" stroke="#16A34A" stroke-width="2.5" filter="url(#card-shadow)"/>
+            <text x="130.0" y="38" text-anchor="middle" fill="#065F46" font-size="24" font-weight="800">Detect</text>
+            <text x="130.0" y="55" text-anchor="middle" fill="#047857" font-size="11" font-weight="700">20×20×512×w×r</text>
+        </g>
+<g id="routing-connections" stroke-linecap="round" stroke-linejoin="round">
+<path d="M 420 1884.0 L 600 1884.0 L 600 1845 L 650 1845" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="610" y="1900" fill="#78350F" font-size="11" font-weight="700">20×20×512×w×r</text>
+    <text x="610" y="1915" fill="#78350F" font-size="10" font-weight="600">Stride=32</text>
+<path d="M 600 1884.0 L 600 2060 L 980 2060 L 980 1875 L 1050 1875" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="800" y="2050" fill="#78350F" font-size="11" font-weight="700">20×20×512×w×r</text>
+<path d="M 420 1434.0 L 590 1434.0 L 590 1715 L 650 1715" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="500" y="1710" fill="#78350F" font-size="11" font-weight="700">40×40×512×w</text>
+<path d="M 420 1134.0 L 580 1134.0 L 580 1325 L 650 1325" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="500" y="1320" fill="#78350F" font-size="11" font-weight="700">80×80×256×w</text>
+<line x1="760" y1="1820" x2="760" y2="1740" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+    <text x="770" y="1780" fill="#15803D" font-size="11" font-weight="700">40×40×512×w×r</text>
+<line x1="760" y1="1690" x2="760" y2="1620" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="770" y="1655" fill="#78350F" font-size="11" font-weight="700">40×40×512×w×(1+r)</text>
+<line x1="760" y1="1560" x2="760" y2="1480" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="770" y="1525" fill="#78350F" font-size="11" font-weight="700">40×40×512×w</text>
+<line x1="760" y1="1430" x2="760" y2="1350" stroke="#16A34A" stroke-width="2" marker-end="url(#arr-green)"/>
+    <text x="770" y="1390" fill="#15803D" font-size="11" font-weight="700">80×80×512×w</text>
+<line x1="760" y1="1300" x2="760" y2="1265" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="770" y="1285" fill="#78350F" font-size="11" font-weight="700">80×80×768×w</text>
+<line x1="870" y1="1232" x2="1500" y2="1232" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arr-green)"/>
+    <text x="1100" y="1225" fill="#15803D" font-size="13" font-weight="700">80×80×256×w</text>
+<path d="M 870 1235 L 960 1235 L 960 1380 L 1050 1380" fill="none" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <text x="970" y="1340" fill="#0369A1" font-size="11" font-weight="700">80×80×256×w</text>
+<line x1="1160" y1="1410" x2="1160" y2="1470" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <text x="1170" y="1440" fill="#0369A1" font-size="11" font-weight="700">40×40×256×w</text>
+<path d="M 870 1590 L 980 1590 L 980 1495 L 1050 1495" fill="none" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="900" y="1580" fill="#78350F" font-size="11" font-weight="700">40×40×512×w</text>
+<line x1="1160" y1="1520" x2="1160" y2="1580" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="1170" y="1555" fill="#78350F" font-size="11" font-weight="700">40×40×768×w</text>
+<line x1="1270" y1="1612" x2="1500" y2="1612" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arr-green)"/>
+    <text x="1310" y="1605" fill="#15803D" font-size="13" font-weight="700">40×40×512×w</text>
+<line x1="1160" y1="1645" x2="1160" y2="1720" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <text x="1170" y="1695" fill="#0369A1" font-size="11" font-weight="700">40×40×512×w</text>
+<line x1="1160" y1="1780" x2="1160" y2="1850" stroke="#0284C7" stroke-width="2" marker-end="url(#arr-blue)"/>
+    <text x="1170" y="1820" fill="#0369A1" font-size="11" font-weight="700">20×20×512×w</text>
+<line x1="1160" y1="1900" x2="1160" y2="1940" stroke="#D97706" stroke-width="2" marker-end="url(#arr-amber)"/>
+    <text x="1170" y="1925" fill="#78350F" font-size="11" font-weight="700">20×20×512×w×(1+r)</text>
+<line x1="1270" y1="1972" x2="1500" y2="1972" stroke="#16A34A" stroke-width="2.5" marker-end="url(#arr-green)"/>
+    <text x="1310" y="1965" fill="#15803D" font-size="13" font-weight="700">20×20×512×w×r</text>
+</g>
+<g id="head-footer" transform="translate(1150, 2165)">
+        <text x="0" y="0" text-anchor="middle" fill="#0F172A" font-size="34" font-weight="800">Head</text>
+    </g>
+</svg>

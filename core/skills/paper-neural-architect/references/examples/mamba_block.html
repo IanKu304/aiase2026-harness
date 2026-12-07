@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mamba Block: Selective State Space Architecture</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --border-color: #e2e8f0;
+      --accent-mamba: #10b981;
+      --accent-dark: #1e293b;
+    }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--bg-color);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      box-sizing: border-box;
+    }
+    .header {
+      text-align: center;
+      max-width: 840px;
+      margin-bottom: 24px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      border-radius: 9999px;
+      background: #ecfdf5;
+      color: #059669;
+      border: 1px solid #a7f3d0;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 8px 0;
+      color: #0f172a;
+      letter-spacing: -0.5px;
+    }
+    p.subtitle {
+      font-size: 15px;
+      color: var(--text-sub);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .container {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.05), 0 20px 25px -5px rgba(0, 0, 0, 0.02);
+      border: 1px solid var(--border-color);
+      padding: 24px;
+      max-width: 960px;
+      width: 100%;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .svg-wrapper {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      justify-content: center;
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .controls {
+      margin-top: 20px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .btn {
+      appearance: none;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 20px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--accent-dark);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #334155;
+      transform: translateY(-1px);
+    }
+    .btn-secondary {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+    .specs-grid {
+      margin-top: 32px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      width: 100%;
+      max-width: 960px;
+    }
+    .spec-card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .spec-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #059669;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .spec-desc {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.4;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="badge">Architecture Specification</div>
+    <h1>Mamba Block (Selective State Space Model)</h1>
+    <p class="subtitle">Linear-Time Sequence Modeling with Selective SSMs and Gated Multiplicative Branching</p>
+  </div>
+
+  <div class="container">
+    <div class="svg-wrapper" id="svg-container">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 840" width="100%" height="100%" style="background-color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+  <defs>
+    <!-- Arrowhead markers -->
+    <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#000000" />
+    </marker>
+    <marker id="gray-arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#9CA3AF" />
+    </marker>
+
+    <!-- Subtle Shadows -->
+    <filter id="shadow-card" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="4" stdDeviation="5" flood-color="#000000" flood-opacity="0.18"/>
+    </filter>
+    <filter id="shadow-ssm" x="-10%" y="-10%" width="125%" height="125%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000000" flood-opacity="0.22"/>
+    </filter>
+
+    <!-- Faint Gradients for Projections -->
+    <linearGradient id="grad-proj-green" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4CAF50" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#388E3C" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="grad-proj-teal" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ACC1" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#00695C" stop-opacity="0.03"/>
+    </linearGradient>
+  </defs>
+
+  <!-- ========================================== -->
+  <!-- 1. LEFT SIDE: STACKED MAMBA BLOCKS (N x L) -->
+  <!-- ========================================== -->
+
+  <!-- Vertical dashed line through stack -->
+  <line x1="147" y1="305" x2="147" y2="376" stroke="#9CA3AF" stroke-width="1.8" stroke-dasharray="4,4"/>
+  <line x1="147" y1="440" x2="147" y2="505" stroke="#9CA3AF" stroke-width="1.8" stroke-dasharray="4,4" marker-end="url(#gray-arrow)"/>
+
+  <!-- Stacked cards (offset to top-left) -->
+  <!-- Layer 4 -->
+  <rect x="52" y="376" width="168" height="42" rx="10" ry="10" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+  <!-- Layer 3 -->
+  <rect x="57" y="382" width="168" height="42" rx="10" ry="10" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+  <!-- Layer 2 -->
+  <rect x="62" y="388" width="168" height="42" rx="10" ry="10" fill="#000000" stroke="#ffffff" stroke-width="1.5"/>
+  <!-- Layer 1 (Front Card) -->
+  <rect x="67" y="394" width="168" height="42" rx="10" ry="10" fill="#000000" filter="url(#shadow-card)"/>
+  
+  <!-- Front card content: Snake logo + "Mamba Block" -->
+  <g transform="translate(80, 402)" color="#ffffff" style="--eye-color: #000000;">
+    <!-- Snake logo -->
+    <path d="M 3 20 L 3 10 C 3 6 7.5 6 7.5 10 L 7.5 15 C 7.5 19 12 19 12 15 L 12 10 C 12 6 16.5 6 16.5 10 L 16.5 15 C 16.5 19 21 19 21 15 L 21 7 C 21 3 13.5 3 13 5.5" 
+          fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="16" cy="5" r="0.8" fill="#000000"/>
+    <path d="M 12.2 5.8 L 10 5.8" stroke="#ffffff" stroke-width="0.9" stroke-linecap="round"/>
+    <!-- Text -->
+    <text x="30" y="17.5" fill="#ffffff" font-size="15.5" font-weight="700" letter-spacing="0.2">Mamba Block</text>
+  </g>
+
+  <!-- Projection / Zoom Dotted Cone -->
+  <line x1="235" y1="394" x2="350" y2="75" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="3,3"/>
+  <line x1="235" y1="436" x2="350" y2="735" stroke="#9CA3AF" stroke-width="1.6" stroke-dasharray="3,3"/>
+
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN MAMBA BLOCK CONTAINER              -->
+  <!-- ========================================== -->
+  <rect x="350" y="75" width="500" height="660" rx="22" ry="22" fill="#ffffff" stroke="#000000" stroke-width="4.5"/>
+
+
+  <!-- ========================================== -->
+  <!-- 3. TOP HEADER (LOGO + BLOCK NAME)          -->
+  <!-- ========================================== -->
+  <g transform="translate(620, 24)">
+    <!-- Snake logo black -->
+    <path d="M 4 23 L 4 11 C 4 6.5 9 6.5 9 11 L 9 17 C 9 21.5 14 21.5 14 17 L 14 11 C 14 6.5 19 6.5 19 11 L 19 17 C 19 21.5 24 21.5 24 17 L 24 8 C 24 3.5 15.5 3.5 15 6.2" 
+          fill="none" stroke="#000000" stroke-width="3.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="18.5" cy="5.8" r="0.9" fill="#ffffff"/>
+    <path d="M 14.2 6.8 L 11.8 6.8" stroke="#000000" stroke-width="1.0" stroke-linecap="round"/>
+    <!-- Text -->
+    <text x="35" y="21" fill="#000000" font-size="22" font-weight="700" letter-spacing="-0.3">Mamba Block</text>
+  </g>
+
+
+  <!-- ========================================== -->
+  <!-- 4. INPUT EMBEDDING (TOP)                   -->
+  <!-- ========================================== -->
+  <text x="445" y="47" fill="#4B5563" font-size="20" font-weight="500" text-anchor="end">Input</text>
+  
+  <!-- 3-Segment Input Token Matrix -->
+  <g id="input-token-matrix" transform="translate(482, 31)">
+    <rect x="0" y="0" width="66" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#4CAF50"/>
+    <rect x="22" y="0" width="22" height="20" fill="#C8E6C9"/>
+    <rect x="44" y="0" width="22" height="20" fill="#388E3C"/>
+    <!-- Divider lines -->
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+  <!-- Input Flow Line entering Container -->
+  <line x1="515" y1="51" x2="515" y2="145" stroke="#000000" stroke-width="2.2"/>
+
+
+  <!-- ========================================== -->
+  <!-- 5. BRANCHING PATHWAYS                      -->
+  <!-- ========================================== -->
+  <!-- Branch split at y=145 -->
+  <!-- Left branch goes straight down -->
+  <line x1="515" y1="145" x2="515" y2="195" stroke="#000000" stroke-width="2.2"/>
+  <!-- Right branch goes right and down -->
+  <path d="M 515 145 L 735 145 L 735 195" fill="none" stroke="#000000" stroke-width="2.2"/>
+
+
+  <!-- ========================================== -->
+  <!-- 6. TOP PROJECTIONS (LEFT & RIGHT)          -->
+  <!-- ========================================== -->
+  
+  <!-- --- LEFT BRANCH PROJECTION --- -->
+  <!-- 3-cell green matrix -->
+  <g transform="translate(482, 195)">
+    <rect x="0" y="0" width="66" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#4CAF50"/>
+    <rect x="22" y="0" width="22" height="20" fill="#C8E6C9"/>
+    <rect x="44" y="0" width="22" height="20" fill="#388E3C"/>
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+  <!-- Expanding Trapezoid Left -->
+  <polygon points="482,215 548,215 581,265 449,265" fill="url(#grad-proj-green)" stroke="none"/>
+  <line x1="482" y1="215" x2="449" y2="265" stroke="#718096" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <line x1="548" y1="215" x2="581" y2="265" stroke="#718096" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <text x="515" y="245" fill="#718096" font-size="14.5" font-style="italic" text-anchor="middle">projection</text>
+
+  <!-- 6-cell green expanded matrix -->
+  <g transform="translate(449, 265)">
+    <rect x="0" y="0" width="132" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#4CAF50"/>
+    <rect x="22" y="0" width="22" height="20" fill="#C8E6C9"/>
+    <rect x="44" y="0" width="22" height="20" fill="#388E3C"/>
+    <rect x="66" y="0" width="22" height="20" fill="#A5D6A7"/>
+    <rect x="88" y="0" width="22" height="20" fill="#2E7D32"/>
+    <rect x="110" y="0" width="22" height="20" fill="#4CAF50"/>
+    <!-- Divider lines -->
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="66" y1="0" x2="66" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="88" y1="0" x2="88" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="110" y1="0" x2="110" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+
+  <!-- --- RIGHT BRANCH PROJECTION --- -->
+  <!-- 3-cell green matrix -->
+  <g transform="translate(702, 195)">
+    <rect x="0" y="0" width="66" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#4CAF50"/>
+    <rect x="22" y="0" width="22" height="20" fill="#C8E6C9"/>
+    <rect x="44" y="0" width="22" height="20" fill="#388E3C"/>
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+  <!-- Expanding Trapezoid Right -->
+  <polygon points="702,215 768,215 801,265 669,265" fill="url(#grad-proj-green)" stroke="none"/>
+  <line x1="702" y1="215" x2="669" y2="265" stroke="#718096" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <line x1="768" y1="215" x2="801" y2="265" stroke="#718096" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <text x="735" y="245" fill="#718096" font-size="14.5" font-style="italic" text-anchor="middle">projection</text>
+
+  <!-- 6-cell green expanded matrix -->
+  <g transform="translate(669, 265)">
+    <rect x="0" y="0" width="132" height="20" rx="2" fill="none" stroke="#2E7D32" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#4CAF50"/>
+    <rect x="22" y="0" width="22" height="20" fill="#C8E6C9"/>
+    <rect x="44" y="0" width="22" height="20" fill="#388E3C"/>
+    <rect x="66" y="0" width="22" height="20" fill="#A5D6A7"/>
+    <rect x="88" y="0" width="22" height="20" fill="#2E7D32"/>
+    <rect x="110" y="0" width="22" height="20" fill="#4CAF50"/>
+    <!-- Divider lines -->
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="66" y1="0" x2="66" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="88" y1="0" x2="88" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="110" y1="0" x2="110" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+
+  <!-- ========================================== -->
+  <!-- 7. MIDDLE FLOW & OPERATORS                 -->
+  <!-- ========================================== -->
+
+  <!-- Left: Flow to Convolution -->
+  <line x1="515" y1="285" x2="515" y2="330" stroke="#000000" stroke-width="2.2"/>
+  
+  <!-- Convolution Box -->
+  <rect x="454" y="330" width="122" height="34" rx="3" ry="3" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+  <text x="515" y="352.5" fill="#000000" font-size="15" font-weight="500" text-anchor="middle">Convolution</text>
+
+  <!-- Left: Flow to SiLu -->
+  <line x1="515" y1="364" x2="515" y2="402" stroke="#000000" stroke-width="2.2"/>
+
+  <!-- Left: SiLu Circle -->
+  <circle cx="515" cy="418" r="16" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+  <text x="515" y="422.5" fill="#000000" font-size="13" font-weight="600" text-anchor="middle">SiLu</text>
+
+  <!-- Right: Flow from 6-cell directly to SiLu -->
+  <line x1="735" y1="285" x2="735" y2="402" stroke="#000000" stroke-width="2.2"/>
+
+  <!-- Right: SiLu Circle -->
+  <circle cx="735" cy="418" r="16" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+  <text x="735" y="422.5" fill="#000000" font-size="13" font-weight="600" text-anchor="middle">SiLu</text>
+
+  <!-- Horizontal connector: "activation" -->
+  <line x1="531" y1="418" x2="580" y2="418" stroke="#9CA3AF" stroke-width="1.2"/>
+  <text x="625" y="422" fill="#6B7280" font-size="14.5" font-style="italic" text-anchor="middle">activation</text>
+  <line x1="670" y1="418" x2="719" y2="418" stroke="#9CA3AF" stroke-width="1.2"/>
+
+  <!-- Left: Flow to Selective SSM -->
+  <line x1="515" y1="434" x2="515" y2="465" stroke="#000000" stroke-width="2.2"/>
+
+  <!-- Selective SSM Box (Dark prominent block) -->
+  <rect x="435" y="465" width="160" height="70" rx="8" ry="8" fill="#22252A" stroke="none" filter="url(#shadow-ssm)"/>
+  <text x="515" y="495" fill="#ffffff" font-size="18.5" font-weight="700" text-anchor="middle" letter-spacing="0.3">Selective</text>
+  <text x="515" y="521" fill="#ffffff" font-size="19.5" font-weight="700" text-anchor="middle" letter-spacing="0.5">SSM</text>
+
+  <!-- Left: Flow from SSM to Multiplication (x) -->
+  <line x1="515" y1="535" x2="515" y2="566" stroke="#000000" stroke-width="2.2"/>
+
+  <!-- Right: Flow from SiLu down and left into Multiplication (x) -->
+  <path d="M 735 434 L 735 582 L 531 582" fill="none" stroke="#000000" stroke-width="2.2"/>
+
+  <!-- Multiplication Node (x) -->
+  <circle cx="515" cy="582" r="16" fill="#ffffff" stroke="#000000" stroke-width="1.8"/>
+  <text x="515" y="587.5" fill="#000000" font-size="17" font-weight="600" text-anchor="middle">x</text>
+
+  <!-- Callout annotation: "activation or multiplication" -->
+  <line x1="527" y1="593" x2="558" y2="615" stroke="#9CA3AF" stroke-width="1.2"/>
+  <text x="566" y="619" fill="#6B7280" font-size="14" font-style="italic">activation <tspan font-style="normal" fill="#9CA3AF">or</tspan> multiplication</text>
+
+
+  <!-- ========================================== -->
+  <!-- 8. OUTPUT PROJECTION (CONTRACTION)         -->
+  <!-- ========================================== -->
+
+  <!-- Flow to 6-cell teal matrix -->
+  <line x1="515" y1="598" x2="515" y2="630" stroke="#000000" stroke-width="2.2"/>
+
+  <!-- 6-cell Teal/Cyan Matrix -->
+  <g transform="translate(449, 630)">
+    <rect x="0" y="0" width="132" height="20" rx="2" fill="none" stroke="#00838F" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#B2EBF2"/>
+    <rect x="22" y="0" width="22" height="20" fill="#0097A7"/>
+    <rect x="44" y="0" width="22" height="20" fill="#4DD0E1"/>
+    <rect x="66" y="0" width="22" height="20" fill="#E0F7FA"/>
+    <rect x="88" y="0" width="22" height="20" fill="#00695C"/>
+    <rect x="110" y="0" width="22" height="20" fill="#00838F"/>
+    <!-- Dividers -->
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="66" y1="0" x2="66" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="88" y1="0" x2="88" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="110" y1="0" x2="110" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+  <!-- Contracting Trapezoid -->
+  <polygon points="449,650 581,650 548,700 482,700" fill="url(#grad-proj-teal)" stroke="none"/>
+  <line x1="449" y1="650" x2="482" y2="700" stroke="#718096" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <line x1="581" y1="650" x2="548" y2="700" stroke="#718096" stroke-width="1.4" stroke-dasharray="3,3"/>
+  <text x="515" y="680" fill="#718096" font-size="14.5" font-style="italic" text-anchor="middle">projection</text>
+
+  <!-- 3-cell Teal Compressed Matrix -->
+  <g transform="translate(482, 700)">
+    <rect x="0" y="0" width="66" height="20" rx="2" fill="none" stroke="#00838F" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#00838F"/>
+    <rect x="22" y="0" width="22" height="20" fill="#E0F7FA"/>
+    <rect x="44" y="0" width="22" height="20" fill="#4DD0E1"/>
+    <!-- Dividers -->
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+
+
+  <!-- ========================================== -->
+  <!-- 9. CONTAINER EXIT & FINAL OUTPUT           -->
+  <!-- ========================================== -->
+
+  <!-- Vertical exit line passing through container border down to output -->
+  <line x1="515" y1="720" x2="515" y2="774" stroke="#000000" stroke-width="2.4" marker-end="url(#arrow)"/>
+
+  <!-- Output Label -->
+  <text x="445" y="795" fill="#4B5563" font-size="20" font-weight="500" text-anchor="end">Output</text>
+
+  <!-- 3-Segment Output Token Matrix -->
+  <g id="output-token-matrix" transform="translate(482, 779)">
+    <rect x="0" y="0" width="66" height="20" rx="2" fill="none" stroke="#00838F" stroke-width="0.8"/>
+    <rect x="0" y="0" width="22" height="20" fill="#00838F"/>
+    <rect x="22" y="0" width="22" height="20" fill="#E0F7FA"/>
+    <rect x="44" y="0" width="22" height="20" fill="#4DD0E1"/>
+    <line x1="22" y1="0" x2="22" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+    <line x1="44" y1="0" x2="44" y2="20" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+</svg>
+    </div>
+
+    <div class="controls">
+      <button class="btn btn-primary" onclick="downloadSVG()">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/>
+          <path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/>
+        </svg>
+        Download SVG
+      </button>
+      <button class="btn btn-secondary" onclick="downloadPNG()">
+        <svg width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+          <path d="M6.002 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/>
+          <path d="M2.002 1a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2h-12zm12 1a1 1 0 0 1 1 1v6.5l-3.777-1.947a.5.5 0 0 0-.577.093l-3.71 3.71-2.66-1.772a.5.5 0 0 0-.63.062L1.002 12V3a1 1 0 0 1 1-1h12z"/>
+        </svg>
+        Export High-Res PNG
+      </button>
+    </div>
+  </div>
+
+  <div class="specs-grid">
+    <div class="spec-card">
+      <div class="spec-title">1. Token Projections</div>
+      <p class="spec-desc">Input sequence embeddings are expanded via linear projection from model dimension D to E × D (typically E=2).</p>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">2. Gated Dual-Path</div>
+      <p class="spec-desc">Left branch processes features through 1D Convolution and Selective SSM; right branch provides smooth SiLU residual gating.</p>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">3. Selective SSM (S6)</div>
+      <p class="spec-desc">Core recurrence mechanism where transition matrices B, C, Delta vary dynamically with the input tokens.</p>
+    </div>
+    <div class="spec-card">
+      <div class="spec-title">4. Multiplicative Fusion</div>
+      <p class="spec-desc">Element-wise multiplication gates the SSM output before linear projection compresses dimensions back to D.</p>
+    </div>
+  </div>
+
+  <script>
+    function downloadSVG() {
+      const svgEl = document.querySelector("#svg-container svg");
+      const serializer = new XMLSerializer();
+      let source = serializer.serializeToString(svgEl);
+      if(!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)){
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const blob = new Blob([source], {type: "image/svg+xml;charset=utf-8"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mamba_block.svg";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function downloadPNG() {
+      const svgEl = document.querySelector("#svg-container svg");
+      const serializer = new XMLSerializer();
+      const source = serializer.serializeToString(svgEl);
+      const canvas = document.createElement("canvas");
+      canvas.width = 1840;
+      canvas.height = 1680;
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      const svgBlob = new Blob([source], {type: "image/svg+xml;charset=utf-8"});
+      const url = URL.createObjectURL(svgBlob);
+      img.onload = function() {
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement("a");
+        a.href = canvas.toDataURL("image/png");
+        a.download = "mamba_block.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      };
+      img.src = url;
+    }
+  </script>
+</body>
+</html>

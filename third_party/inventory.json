@@ -1,0 +1,131 @@
+{
+  "gemini_plugins": [
+    {
+      "name": "A01_agentmemory",
+      "remote": "https://github.com/rohitg00/agentmemory.git",
+      "commit": "29ecfde4df5998d913991049629014baa024600a"
+    },
+    {
+      "name": "A01_one-skill-to-rule-them-all",
+      "remote": "https://github.com/rebelytics/one-skill-to-rule-them-all.git",
+      "commit": "c479475c551ad84d3bfa572245d053ef3ec6e112"
+    },
+    {
+      "name": "hermes-delegation",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "local-llm-hermes-integration",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P01_notebooklm-py",
+      "remote": "https://github.com/teng-lin/notebooklm-py.git",
+      "commit": "5d2fd5e29d1b99999a7d45230bfddca7bd1cbc81"
+    },
+    {
+      "name": "P01_skill-distiller",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P02_data-agent-kit-plugin",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P02_flutter",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P02_gemini-api",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P02_google-antigravity-sdk",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P02_modern-web-guidance-plugin",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P02_pyhealth",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P03_science",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P03_scientific-agent-skills",
+      "remote": "https://github.com/k-dense-ai/scientific-agent-skills.git",
+      "commit": "91497e335489dcb544ec8ddc8f6b7ce5fd6d1121"
+    },
+    {
+      "name": "P04_ehr-preprocessing-toolkit",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P05_genoffice",
+      "remote": null,
+      "commit": null
+    },
+    {
+      "name": "P06_diagram-generator",
+      "remote": null,
+      "commit": null
+    }
+  ],
+  "gemini_repos": [
+    {
+      "name": "A01_headroom",
+      "remote": "https://github.com/headroomlabs-ai/headroom.git",
+      "commit": "91237cae70771e8e19cbc06ca65d328ac6cb0878"
+    },
+    {
+      "name": "A02_awesome-harness-engineering",
+      "remote": "https://github.com/ai-boost/awesome-harness-engineering.git",
+      "commit": "7df8f81c2128cd23a675bf9771113b558008d348"
+    },
+    {
+      "name": "claudeman",
+      "remote": "https://github.com/scottrigby/claudeman.git",
+      "commit": "88a083c8426a5e08e59ef5d33848f2f4ff848bd1"
+    },
+    {
+      "name": "P01_crawl4ai",
+      "remote": "https://github.com/unclecode/crawl4ai.git",
+      "commit": "e5d2e786d1a101225f3f6a3e6fd344d76eeb13af"
+    },
+    {
+      "name": "P01_fabric",
+      "remote": "https://github.com/danielmiessler/fabric.git",
+      "commit": "41377c7e1963dacaae8b3a9c97d475b36abe4a11"
+    },
+    {
+      "name": "P01_mimeo",
+      "remote": "https://github.com/K-Dense-AI/mimeo.git",
+      "commit": "a4cea1842a24515cda354a3aa9eb9763677a3cdd"
+    },
+    {
+      "name": "P01_yt-dlp",
+      "remote": "https://github.com/yt-dlp/yt-dlp.git",
+      "commit": "51bab8a0116f4d8004c315706d809782607d5847"
+    }
+  ],
+  "gemini_mcp_servers": [
+    "genoffice",
+    "omniroute",
+    "playwright"
+  ]
+}

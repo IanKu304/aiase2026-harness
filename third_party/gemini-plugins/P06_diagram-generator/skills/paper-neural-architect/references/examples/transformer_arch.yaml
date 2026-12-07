@@ -1,0 +1,750 @@
+meta:
+  theme: academic
+  profile: academic-paper
+  figureType: architecture
+  title: "Transformer Model Architecture"
+  description: "Standard Transformer architecture featuring Encoder and Decoder stacks with multi-head attention and residual connections."
+  canvas: 920x1120
+
+nodes:
+  # ============================================================================
+  # Background & Group Containers
+  # ============================================================================
+  - id: enc_outer
+    label: " "
+    type: tool
+    bounds: { x: 120, y: 405, width: 255, height: 450 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#F59E0B"
+      strokeWidth: 2
+
+  - id: enc_sub1
+    label: " "
+    type: memory
+    bounds: { x: 135, y: 640, width: 225, height: 200 }
+    style:
+      fillColor: "#FAFAFA"
+      strokeColor: "#4B5563"
+      strokeWidth: 1.5
+
+  - id: enc_sub2
+    label: " "
+    type: memory
+    bounds: { x: 135, y: 420, width: 225, height: 205 }
+    style:
+      fillColor: "#FAFAFA"
+      strokeColor: "#4B5563"
+      strokeWidth: 1.5
+
+  - id: dec_outer
+    label: " "
+    type: tool
+    bounds: { x: 470, y: 175, width: 260, height: 680 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#10B981"
+      strokeWidth: 2
+
+  - id: dec_sub1
+    label: " "
+    type: memory
+    bounds: { x: 485, y: 640, width: 230, height: 200 }
+    style:
+      fillColor: "#FAFAFA"
+      strokeColor: "#4B5563"
+      strokeWidth: 1.5
+
+  - id: dec_sub2
+    label: " "
+    type: memory
+    bounds: { x: 485, y: 410, width: 230, height: 215 }
+    style:
+      fillColor: "#FAFAFA"
+      strokeColor: "#4B5563"
+      strokeWidth: 1.5
+
+  - id: dec_sub3
+    label: " "
+    type: memory
+    bounds: { x: 485, y: 190, width: 230, height: 205 }
+    style:
+      fillColor: "#FAFAFA"
+      strokeColor: "#4B5563"
+      strokeWidth: 1.5
+
+  # ============================================================================
+  # Annotations
+  # ============================================================================
+  - id: enc_nx_label
+    label: "Nx\n\"Layers\""
+    type: text
+    bounds: { x: 35, y: 610, width: 80, height: 50 }
+    style:
+      fontSize: 15
+      fontWeight: 700
+      align: center
+      fontColor: "#1E293B"
+
+  - id: dec_nx_label
+    label: "Nx\n\"Layers\""
+    type: text
+    bounds: { x: 740, y: 500, width: 80, height: 50 }
+    style:
+      fontSize: 15
+      fontWeight: 700
+      align: center
+      fontColor: "#1E293B"
+
+  # ============================================================================
+  # Encoder Elements
+  # ============================================================================
+  - id: src_seq
+    label: "Source Sequence"
+    type: text
+    bounds: { x: 160, y: 1045, width: 180, height: 30 }
+    style:
+      fontSize: 14
+      fontWeight: 700
+      align: center
+      fontColor: "#1E293B"
+
+  - id: src_embed
+    label: "Embeddings/\nProjections"
+    type: service
+    bounds: { x: 160, y: 960, width: 180, height: 50 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 600
+
+  - id: enc_pos_label
+    label: "Positional\nEncoding"
+    type: text
+    bounds: { x: 45, y: 888, width: 90, height: 45 }
+    style:
+      fontSize: 13
+      fontWeight: 700
+      align: right
+      fontColor: "#1E293B"
+
+  - id: enc_pos_circle
+    label: "~"
+    type: operator
+    bounds: { x: 145, y: 890, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 20
+      fontWeight: 700
+
+  - id: enc_add_input
+    label: "+"
+    type: operator
+    bounds: { x: 234, y: 890, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: enc_norm1
+    label: "Norm"
+    type: norm
+    bounds: { x: 170, y: 795, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: enc_v_label
+    label: "V"
+    type: text
+    bounds: { x: 198, y: 755, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: enc_k_label
+    label: "K"
+    type: text
+    bounds: { x: 239, y: 755, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: enc_q_label
+    label: "Q"
+    type: text
+    bounds: { x: 280, y: 755, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: enc_self_attn
+    label: "Multi-Headed\nSelf-Attention"
+    type: attention
+    bounds: { x: 170, y: 700, width: 160, height: 50 }
+    style:
+      fillColor: "#DAE8FC"
+      strokeColor: "#6C8EBF"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: enc_add1
+    label: "+"
+    type: operator
+    bounds: { x: 234, y: 650, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: enc_norm2
+    label: "Norm"
+    type: norm
+    bounds: { x: 170, y: 575, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: enc_ffn
+    label: "Feed-Forward\nNetwork"
+    type: service
+    bounds: { x: 170, y: 485, width: 160, height: 50 }
+    style:
+      fillColor: "#FFF2CC"
+      strokeColor: "#D6B656"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: enc_add2
+    label: "+"
+    type: operator
+    bounds: { x: 234, y: 430, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: enc_top_norm
+    label: "Norm"
+    type: norm
+    bounds: { x: 170, y: 355, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  # ============================================================================
+  # Decoder Elements
+  # ============================================================================
+  - id: dec_seq
+    label: "Shifted\nTarget Sequence"
+    type: text
+    bounds: { x: 505, y: 1040, width: 180, height: 48 }
+    style:
+      fontSize: 14
+      fontWeight: 700
+      align: center
+      fontColor: "#1E293B"
+
+  - id: dec_embed
+    label: "Embeddings/\nProjections"
+    type: service
+    bounds: { x: 505, y: 960, width: 180, height: 50 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 600
+
+  - id: dec_pos_circle
+    label: "~"
+    type: operator
+    bounds: { x: 665, y: 890, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 20
+      fontWeight: 700
+
+  - id: dec_pos_label
+    label: "Positional\nEncoding"
+    type: text
+    bounds: { x: 705, y: 888, width: 90, height: 45 }
+    style:
+      fontSize: 13
+      fontWeight: 700
+      align: left
+      fontColor: "#1E293B"
+
+  - id: dec_add_input
+    label: "+"
+    type: operator
+    bounds: { x: 579, y: 890, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: dec_norm1
+    label: "Norm"
+    type: norm
+    bounds: { x: 515, y: 795, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_v1_label
+    label: "V"
+    type: text
+    bounds: { x: 543, y: 755, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: dec_k1_label
+    label: "K"
+    type: text
+    bounds: { x: 584, y: 755, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: dec_q1_label
+    label: "Q"
+    type: text
+    bounds: { x: 625, y: 755, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: dec_masked_attn
+    label: "Masked\nMulti-Headed\nSelf-Attention"
+    type: attention
+    bounds: { x: 515, y: 695, width: 160, height: 60 }
+    style:
+      fillColor: "#F8CECC"
+      strokeColor: "#B85450"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_add1
+    label: "+"
+    type: operator
+    bounds: { x: 579, y: 650, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: dec_norm2
+    label: "Norm"
+    type: norm
+    bounds: { x: 515, y: 575, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_v2_label
+    label: "V"
+    type: text
+    bounds: { x: 543, y: 520, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: dec_k2_label
+    label: "K"
+    type: text
+    bounds: { x: 584, y: 520, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: dec_q2_label
+    label: "Q"
+    type: text
+    bounds: { x: 625, y: 520, width: 22, height: 26 }
+    style:
+      fontSize: 12
+      fontWeight: 700
+      align: center
+
+  - id: dec_cross_attn
+    label: "Multi-Headed\nCross-Attention"
+    type: attention
+    bounds: { x: 515, y: 460, width: 160, height: 50 }
+    style:
+      fillColor: "#DAE8FC"
+      strokeColor: "#6C8EBF"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_add2
+    label: "+"
+    type: operator
+    bounds: { x: 579, y: 420, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: dec_norm3
+    label: "Norm"
+    type: norm
+    bounds: { x: 515, y: 345, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_ffn
+    label: "Feed-Forward\nNetwork"
+    type: service
+    bounds: { x: 515, y: 255, width: 160, height: 50 }
+    style:
+      fillColor: "#FFF2CC"
+      strokeColor: "#D6B656"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_add3
+    label: "+"
+    type: operator
+    bounds: { x: 579, y: 200, width: 32, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: dec_top_norm
+    label: "Norm"
+    type: norm
+    bounds: { x: 515, y: 130, width: 160, height: 30 }
+    style:
+      fillColor: "#D5E8D4"
+      strokeColor: "#82B366"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: dec_linear
+    label: "Linear"
+    type: service
+    bounds: { x: 515, y: 75, width: 160, height: 32 }
+    style:
+      fillColor: "#FFFFFF"
+      strokeColor: "#1E293B"
+      strokeWidth: 1.5
+      fontSize: 13
+      fontWeight: 700
+
+  - id: predictions
+    label: "Predictions"
+    type: text
+    bounds: { x: 515, y: 25, width: 160, height: 32 }
+    style:
+      fontSize: 14
+      fontWeight: 700
+      align: center
+      fontColor: "#1E293B"
+
+edges:
+  # Encoder Inputs
+  - from: src_seq
+    to: src_embed
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: src_embed
+    to: enc_add_input
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: enc_pos_circle
+    to: enc_add_input
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: enc_add_input
+    to: enc_norm1
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Encoder Layer 1: Self-Attention
+  - from: enc_norm1
+    to: enc_self_attn
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: enc_self_attn
+    to: enc_add1
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Encoder Layer 1 Residual
+  - from: enc_norm1
+    to: enc_add1
+    type: primary
+    waypoints:
+      - { x: 345, y: 830 }
+      - { x: 345, y: 666 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Encoder Layer 2: FFN
+  - from: enc_add1
+    to: enc_norm2
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: enc_norm2
+    to: enc_ffn
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: enc_ffn
+    to: enc_add2
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Encoder Layer 2 Residual
+  - from: enc_norm2
+    to: enc_add2
+    type: primary
+    waypoints:
+      - { x: 345, y: 605 }
+      - { x: 345, y: 446 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Encoder Output to Top Norm
+  - from: enc_add2
+    to: enc_top_norm
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Encoder to Decoder Cross Connection
+  - from: enc_top_norm
+    to: dec_cross_attn
+    type: primary
+    waypoints:
+      - { x: 250, y: 325 }
+      - { x: 440, y: 325 }
+      - { x: 440, y: 485 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Inputs
+  - from: dec_seq
+    to: dec_embed
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_embed
+    to: dec_add_input
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_pos_circle
+    to: dec_add_input
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_add_input
+    to: dec_norm1
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Layer 1: Masked Attention
+  - from: dec_norm1
+    to: dec_masked_attn
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_masked_attn
+    to: dec_add1
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Layer 1 Residual
+  - from: dec_norm1
+    to: dec_add1
+    type: primary
+    waypoints:
+      - { x: 695, y: 830 }
+      - { x: 695, y: 666 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Layer 2: Cross Attention
+  - from: dec_add1
+    to: dec_norm2
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_norm2
+    to: dec_cross_attn
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_cross_attn
+    to: dec_add2
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Layer 2 Residual
+  - from: dec_norm2
+    to: dec_add2
+    type: primary
+    waypoints:
+      - { x: 695, y: 605 }
+      - { x: 695, y: 436 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Layer 3: FFN
+  - from: dec_add2
+    to: dec_norm3
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_norm3
+    to: dec_ffn
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_ffn
+    to: dec_add3
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Layer 3 Residual
+  - from: dec_norm3
+    to: dec_add3
+    type: primary
+    waypoints:
+      - { x: 695, y: 375 }
+      - { x: 695, y: 216 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Decoder Output
+  - from: dec_add3
+    to: dec_top_norm
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_top_norm
+    to: dec_linear
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: dec_linear
+    to: predictions
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block

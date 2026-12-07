@@ -1,0 +1,518 @@
+meta:
+  theme: academic
+  profile: academic-paper
+  figureType: architecture
+  title: "LSTM Cell Architecture"
+  description: "Long Short-Term Memory cell structure with forget, input, and output gates operating on cell state and hidden state."
+  canvas: 880x520
+
+nodes:
+  # ============================================================================
+  # Background Containers
+  # ============================================================================
+  - id: cell_frame
+    label: " "
+    type: memory
+    bounds: { x: 135, y: 45, width: 600, height: 370 }
+    style:
+      fillColor: "#F9FAFB"
+      strokeColor: "#111827"
+      strokeWidth: 2
+
+  - id: forget_panel
+    label: " "
+    type: service
+    bounds: { x: 145, y: 92, width: 140, height: 308 }
+    style:
+      fillColor: "#E0E7FF"
+      strokeColor: "#C7D2FE"
+      strokeWidth: 1
+
+  - id: input_panel
+    label: " "
+    type: service
+    bounds: { x: 285, y: 92, width: 235, height: 308 }
+    style:
+      fillColor: "#DCFCE7"
+      strokeColor: "#BBF7D0"
+      strokeWidth: 1
+
+  - id: output_panel
+    label: " "
+    type: service
+    bounds: { x: 520, y: 92, width: 205, height: 308 }
+    style:
+      fillColor: "#E0F2FE"
+      strokeColor: "#BAE6FD"
+      strokeWidth: 1
+
+  - id: cell_title
+    label: "LSTM Memory Cell"
+    type: text
+    bounds: { x: 335, y: 56, width: 200, height: 26 }
+    style:
+      fontSize: 16
+      fontWeight: 700
+      align: center
+      fontColor: "#111827"
+
+  - id: forget_title
+    label: "Forget gate"
+    type: text
+    bounds: { x: 160, y: 100, width: 110, height: 22 }
+    style:
+      fontSize: 14
+      fontStyle: 2
+      fontWeight: 700
+      align: center
+      fontColor: "#374151"
+
+  - id: input_title
+    label: "Input gate"
+    type: text
+    bounds: { x: 350, y: 100, width: 110, height: 22 }
+    style:
+      fontSize: 14
+      fontStyle: 2
+      fontWeight: 700
+      align: center
+      fontColor: "#374151"
+
+  - id: output_title
+    label: "Output gate"
+    type: text
+    bounds: { x: 570, y: 100, width: 110, height: 22 }
+    style:
+      fontSize: 14
+      fontStyle: 2
+      fontWeight: 700
+      align: center
+      fontColor: "#374151"
+
+  # ============================================================================
+  # External Input / Output States
+  # ============================================================================
+  - id: c_prev
+    label: "C_(t-1)"
+    type: service
+    bounds: { x: 25, y: 145, width: 80, height: 40 }
+    style:
+      fillColor: "#A5D6A7"
+      strokeColor: "#388E3C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: h_prev
+    label: "h_(t-1)"
+    type: service
+    bounds: { x: 25, y: 350, width: 80, height: 40 }
+    style:
+      fillColor: "#CFD8DC"
+      strokeColor: "#78909C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: x_t
+    label: "X_t"
+    type: operator
+    bounds: { x: 160, y: 440, width: 42, height: 42 }
+    style:
+      fillColor: "#BBDEFB"
+      strokeColor: "#1E88E5"
+      strokeWidth: 1.5
+      fontSize: 15
+      fontWeight: 700
+
+  - id: c_next
+    label: "C_t"
+    type: service
+    bounds: { x: 760, y: 145, width: 80, height: 40 }
+    style:
+      fillColor: "#A5D6A7"
+      strokeColor: "#388E3C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: h_next
+    label: "h_t"
+    type: service
+    bounds: { x: 760, y: 350, width: 80, height: 40 }
+    style:
+      fillColor: "#CFD8DC"
+      strokeColor: "#78909C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  - id: h_top
+    label: "h_t"
+    type: service
+    bounds: { x: 670, y: 12, width: 70, height: 36 }
+    style:
+      fillColor: "#CFD8DC"
+      strokeColor: "#78909C"
+      strokeWidth: 1.5
+      fontSize: 16
+      fontWeight: 700
+
+  # ============================================================================
+  # Internal Gate Components
+  # ============================================================================
+  - id: sigma_f
+    label: "σ"
+    type: gate
+    bounds: { x: 190, y: 300, width: 60, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: op_f_mul
+    label: "×"
+    type: operator
+    bounds: { x: 204, y: 149, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  - id: sigma_i
+    label: "σ"
+    type: gate
+    bounds: { x: 310, y: 300, width: 60, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: tanh_i
+    label: "tanh"
+    type: gate
+    bounds: { x: 410, y: 300, width: 70, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 15
+      fontWeight: 700
+
+  - id: op_i_mul
+    label: "×"
+    type: operator
+    bounds: { x: 429, y: 236, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  - id: op_c_add
+    label: "+"
+    type: operator
+    bounds: { x: 429, y: 149, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  - id: sigma_o
+    label: "σ"
+    type: gate
+    bounds: { x: 540, y: 300, width: 60, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontWeight: 700
+
+  - id: tanh_o
+    label: "tanh"
+    type: gate
+    bounds: { x: 620, y: 200, width: 70, height: 34 }
+    style:
+      fillColor: "#FFE082"
+      strokeColor: "#FFA000"
+      strokeWidth: 1.5
+      fontSize: 15
+      fontWeight: 700
+
+  - id: op_o_mul
+    label: "×"
+    type: operator
+    bounds: { x: 639, y: 269, width: 32, height: 32 }
+    style:
+      fillColor: "#FF7043"
+      strokeColor: "#D84315"
+      strokeWidth: 1.5
+      fontSize: 18
+      fontColor: "#FFFFFF"
+      fontWeight: 700
+
+  # ============================================================================
+  # Bus Junction Points (Orthogonal line taps)
+  # ============================================================================
+  - id: j_xt
+    label: " "
+    type: operator
+    bounds: { x: 178, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_f
+    label: " "
+    type: operator
+    bounds: { x: 217, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_i
+    label: " "
+    type: operator
+    bounds: { x: 337, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_tanh
+    label: " "
+    type: operator
+    bounds: { x: 442, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_o
+    label: " "
+    type: operator
+    bounds: { x: 567, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_c_tap
+    label: " "
+    type: operator
+    bounds: { x: 652, y: 162, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_h_out
+    label: " "
+    type: operator
+    bounds: { x: 652, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+  - id: j_h_split
+    label: " "
+    type: operator
+    bounds: { x: 702, y: 367, width: 6, height: 6 }
+    style:
+      fillColor: "#111827"
+      strokeColor: "#111827"
+
+edges:
+  # Top Cell State Line
+  - from: c_prev
+    to: op_f_mul
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: op_f_mul
+    to: op_c_add
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: op_c_add
+    to: j_c_tap
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_c_tap
+    to: c_next
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: j_c_tap
+    to: tanh_o
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: tanh_o
+    to: op_o_mul
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Bottom Input & Hidden State Bus
+  - from: h_prev
+    to: j_xt
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: x_t
+    to: j_xt
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_xt
+    to: j_f
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_f
+    to: sigma_f
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: j_f
+    to: j_i
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_i
+    to: sigma_i
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: j_i
+    to: j_tanh
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_tanh
+    to: tanh_i
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: j_tanh
+    to: j_o
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_o
+    to: sigma_o
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Gate Operations
+  - from: sigma_f
+    to: op_f_mul
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: sigma_i
+    to: op_i_mul
+    type: primary
+    waypoints:
+      - { x: 340, y: 252 }
+      - { x: 429, y: 252 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: tanh_i
+    to: op_i_mul
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: op_i_mul
+    to: op_c_add
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: sigma_o
+    to: op_o_mul
+    type: primary
+    waypoints:
+      - { x: 570, y: 285 }
+      - { x: 639, y: 285 }
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  # Hidden State Output
+  - from: op_o_mul
+    to: j_h_out
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_h_out
+    to: j_h_split
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: none
+
+  - from: j_h_split
+    to: h_next
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block
+
+  - from: j_h_split
+    to: h_top
+    type: primary
+    style:
+      strokeWidth: 2
+      endArrow: block

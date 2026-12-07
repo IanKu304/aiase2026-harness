@@ -38,3 +38,13 @@
 - 「grill me」「拷問我」→ `grill-me` skill。
 - 「省 token」「caveman」→ `caveman` skill。
 - Session 結束：git commit → 更新 `agent-progress.txt` → 更新 `feature_list.yml` passes。
+
+## 7. 使用者個人覆寫（優先於上方的流程規則）
+- 使用者背景：統計出身，不熟 git、docker、專案管理工具。解釋工程概念時用統計語言類比，不假設已懂工具。
+- 回覆格式：先給一句結論，再給最多三行重點。不用大量編號；只有使用者要求時才列清單或寫文件。
+- 需要使用者決定時，一次只問一題，放在回覆最後一行。
+- 不主動做計畫、Sprint Contract、feature_list 或進度檔，除非使用者明確要求。
+- 小於 20 行的修改直接做，不委派 agy、不建子代理、不寫計畫。
+- 不主動生成圖片、mermaid 或 drawio。需要看流程時用純文字樹狀圖（放在 code block）。
+- 不做「想太多、做太多」的事：只做使用者要求的範圍，額外建議最多一條，並說明為什麼。
+- 委派給子代理時，只回傳結論、產出路徑、狀態。
